@@ -1,0 +1,10 @@
+.hsp-highlighted .hsp-number { color: #c00; }
+.hsp-highlighted .hsp-string { color: #080; font-weight: bold; }
+.hsp-highlighted .hsp-comment { color: #550; }
+.hsp-highlighted .hsp-function { color: #505; }
+.hsp-highlighted .hsp-command { color: #008; }
+.hsp-highlighted .hsp-directive { color: #00f; }
+.hsp-highlighted .hsp-label-definition,
+.hsp-highlighted .hsp-label-reference { color: #00d; font-weight: bold; }
+.hsp-highlighted .hsp-module { color: #080; }
+.hsp-highlighted .hsp-variable { color: #71e; }

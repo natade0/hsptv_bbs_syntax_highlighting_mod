@@ -1,0 +1,28 @@
+.main .hsp-bbs-code {
+  margin: 0 1em 1em 0;
+  padding: .6em 0;
+  overflow-x: auto;
+  border: 1px solid gray;
+  border-radius: 5px;
+  color: black;
+  background: white;
+  white-space: pre;
+  tab-size: 4;
+  counter-reset: hsp-line;
+}
+.hsp-bbs-code .hsp-line { counter-increment: hsp-line; }
+.hsp-bbs-code .hsp-line:nth-child(even) { background: #f0f0f0; }
+.hsp-bbs-code .hsp-line::before {
+  content: counter(hsp-line);
+  display: inline-block;
+  min-width: 3ch;
+  margin-right: 1em;
+  padding: 0 .6em;
+  border-right: 1px solid silver;
+  text-align: right;
+  color: gray;
+  user-select: none;
+}
+.hsp-bbs-code .hsp-match { background: yellow; }
+.hsp-bbs-code .hsp-label-reference, .hsp-copy { cursor: pointer; }
+.main .quotation { color: #397d79; border-left: 2px solid #bee; padding-left: .5em; }

@@ -1,0 +1,46 @@
+# hsp-highlight
+
+HTML の `<pre>` に書いた HSP (Hot Soup Processor) のコードを色分けする ES モジュールです。ランタイム依存はありません。同じライブラリを使った HSPTV!掲示板用の非公式 MOD もこのリポジトリに含まれます。
+
+## HTML で使う
+
+次の HTML をリポジトリ直下に置き、HTTP サーバーから開くと、`language-hsp` クラスの付いたすべての `pre` に色が付きます。テーマの CSS もモジュールが読み込みます。
+
+```html
+<script type="module" src="./lib/index.js"></script>
+<pre class="language-hsp">repeat 3
+    mes "こんにちは"
+loop</pre>
+```
+
+npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsp-highlight@1.0.0/lib/index.js` に変更して使えます。バンドラーを使う場合は `npm install hsp-highlight` の後、エントリーポイントで `import "hsp-highlight"` を実行します。
+
+任意のクラス名も指定できます。次の例は `<pre class="sample">` を対象にします。後から追加したコードにも、追加後に同じ関数を呼び出して適用できます。
+
+```html
+<script type="module">
+  import { highlightAll } from "./lib/index.js";
+  highlightAll("sample");
+</script>
+```
+
+- `highlightAll(className = "language-hsp")` はクラス名を1つ受け取り、該当する `pre` にテーマと色分けを適用します。
+- `highlight(pre)` は指定した要素のテキストを色分けします。自動適用を使わずに組み込む場合は `hsp-highlight/highlight` から読み込み、`hsp-highlight/highlight.css` を別途読み込んでください。
+- `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。`hsp-highlight/tokenize` から DOM のない環境でも使えます。
+
+## 掲示板 MOD をビルドする
+
+Windows で対象ブラウザーのバッチを実行してください。Windows PowerShell のみでビルドできます。
+
+| ブラウザー | バッチ | 出力 |
+| --- | --- | --- |
+| Chrome | `script\build-chrome.bat` | `dist\hsptv-bbs-chrome.zip` |
+| Firefox | `script\build-firefox.bat` | `dist\hsptv-bbs-firefox.xpi` |
+
+Chrome では ZIP を展開し、`chrome://extensions` のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」から展開先を選びます。Firefox では `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選びます。生成する XPI は開発用の未署名版です。
+
+MOD は `hsp.tv/play/pforum.php` の投稿本文内の `pre` に色分け、行番号、コピー操作を追加します。同じコードブロック内の識別子はマウスを重ねると強調されます。ラベル参照をクリックすると定義位置に移動し、定義をクリックすると元の参照に戻ります。
+
+## npm 配布物の確認
+
+リポジトリ直下で `npm pack --dry-run` を実行すると、公開対象のファイルを確認できます。ライブラリのコードとテーマは `lib/`、掲示板固有のコードと Manifest V3 の設定は `extension/` にあります。

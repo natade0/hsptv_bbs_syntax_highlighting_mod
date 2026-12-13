@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "HSPTV! BBS Syntax Highlighting MOD",
+  "version": "2.0.0",
+  "description": "HSPTV!掲示板の投稿内のHSPコードを色分けし、行番号とコピーボタンを追加します。非公式の拡張機能です。",
+  "icons": {
+    "32": "icons/icon_x32.png",
+    "48": "icons/icon_x48.png",
+    "128": "icons/icon_x128.png"
+  },
+  "content_scripts": [{
+    "matches": ["*://hsp.tv/play/pforum.php", "*://hsp.tv/play/pforum.php?*"],
+    "js": ["content.js"],
+    "css": ["lib/highlight.css", "mod.css"]
+  }],
+  "web_accessible_resources": [{
+    "resources": ["mod.js", "lib/highlight.js", "lib/tokenize.js"],
+    "matches": ["*://hsp.tv/*"]
+  }]
+}

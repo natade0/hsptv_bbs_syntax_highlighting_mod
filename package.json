@@ -1,0 +1,21 @@
+{
+  "name": "hsp-highlight",
+  "version": "1.0.0",
+  "description": "Syntax highlighting for Hot Soup Processor code in HTML pre elements",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./highlight": "./lib/highlight.js",
+    "./highlight.css": "./lib/highlight.css",
+    "./tokenize": "./lib/tokenize.js"
+  },
+  "files": ["lib"],
+  "author": "natade",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod.git"
+  },
+  "keywords": ["hsp", "hot-soup-processor", "syntax-highlighting"]
+}
