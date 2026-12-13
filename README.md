@@ -41,12 +41,12 @@ npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-synt
 
 ## 掲示板 MOD をビルドする
 
-Windows では、リポジトリ直下で Chrome 用は `npm run build:chrome`、Firefox 用は `npm run build:firefox` を実行してください。下記のバッチを直接実行する場合は Windows PowerShell のみでビルドできます。
+リポジトリ直下で対象ブラウザーのコマンドを実行してください。Node.js の標準モジュールのみでビルドします。
 
-| ブラウザー | バッチ                               | 出力                                   |
-| ---------- | ------------------------------------ | -------------------------------------- |
-| Chrome     | `extension\script\build-chrome.bat`  | `extension\dist\hsptv-bbs-chrome.zip`  |
-| Firefox    | `extension\script\build-firefox.bat` | `extension\dist\hsptv-bbs-firefox.xpi` |
+| ブラウザー | コマンド                | 出力                                   |
+| ---------- | ----------------------- | -------------------------------------- |
+| Chrome     | `npm run build:chrome`  | `extension/dist/hsptv-bbs-chrome.zip`  |
+| Firefox    | `npm run build:firefox` | `extension/dist/hsptv-bbs-firefox.xpi` |
 
 Chrome では ZIP を展開し、`chrome://extensions` のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」から展開先を選びます。Firefox では `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選びます。生成する XPI は開発用の未署名版です。
 
@@ -54,7 +54,7 @@ MOD は `hsp.tv/play/pforum.php` の投稿本文内の `pre` に色分け、行�
 
 投稿をまたいで同じ識別子を強調できます。コピーボタンはコードの下にあり、ブラウザーの言語に合わせて日本語または英語で結果を表示します。
 
-ユーザースクリプトとして使う場合は、リポジトリ直下で `node extension/script/build-userscript.js` を実行し、生成した `extension/dist/hsptv-bbs.user.js` を Tampermonkey などに登録してください。
+ユーザースクリプトとして使う場合は、リポジトリ直下で `npm run build:userscript` を実行し、生成した `extension/dist/hsptv-bbs.user.js` を Tampermonkey などに登録してください。
 
 ## npm 配布物の確認
 

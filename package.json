@@ -31,8 +31,9 @@
     "format:check": "prettier --check .",
     "build": "rollup -c",
     "build:windows": "script\\build.bat",
-    "build:chrome": "extension\\script\\build-chrome.bat",
-    "build:firefox": "extension\\script\\build-firefox.bat",
+    "build:chrome": "node extension/script/build.js chrome",
+    "build:firefox": "node extension/script/build.js firefox",
+    "build:userscript": "node extension/script/build-userscript.js",
     "prepack": "npm run build",
     "test": "node --test test/tokenize.test.js"
   }
