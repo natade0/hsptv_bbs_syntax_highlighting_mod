@@ -1,3 +1,4 @@
+/* トークン種別ごとの配色 */
 .hsp-highlighted .hsp-number {
   color: #c00;
 }
@@ -29,6 +30,7 @@
   color: #71e;
 }
 
+/* 行番号と偶数行の背景 */
 .hsp-numbered {
   counter-reset: hsp-line;
 }
@@ -49,6 +51,8 @@
   color: gray;
   user-select: none;
 }
+
+/* 識別子の強調とラベル移動リンク */
 .hsp-highlighted .hsp-match {
   background: yellow;
 }
@@ -59,6 +63,8 @@
 .hsp-highlighted [role="link"]:focus {
   outline: 2px solid currentColor;
 }
+
+/* コピーボタンとコピー時のフィードバック */
 .hsp-highlighted.hsp-copy-feedback {
   background: #bee;
 }

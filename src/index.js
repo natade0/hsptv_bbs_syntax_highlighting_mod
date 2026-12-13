@@ -13,7 +13,7 @@ export function highlight(pre) {
     const style = doc.createElement("style");
     style.dataset.hsptvBbsTheme = "";
     style.textContent = theme;
-    doc.head.append(style);
+    (doc.head ?? doc.documentElement).append(style);
   }
   render(pre);
 }
@@ -28,6 +28,7 @@ export function highlightAll(className = "language-hsp", doc = document) {
   for (const pre of doc.querySelectorAll(`pre.${CSS.escape(className)}`)) highlight(pre);
 }
 
+// ブラウザー環境ではモジュール読み込み時に既定クラス（language-hsp）を自動で色分けする
 if (typeof document !== "undefined") {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => highlightAll(), { once: true });

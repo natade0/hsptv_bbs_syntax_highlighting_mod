@@ -39,3 +39,24 @@ test("labels, multiplication and declared arrays are distinguished by context", 
   assert.deepEqual(typesOf("*"), ["plain"]);
   assert.deepEqual(typesOf("a"), ["variable", "variable", "variable"]);
 });
+
+test("macro ctype state does not leak into subsequent declarations", () => {
+  const tokens = tokenize(
+    "#define ctype add(%1, %2) ((%1) + (%2))\ndim arr, 10\narr(0) = add(1, 2)",
+  );
+  const typesOf = (text) =>
+    tokens.filter((token) => token.text === text).map((token) => token.type);
+  assert.deepEqual(typesOf("add"), ["function", "function"]);
+  assert.deepEqual(typesOf("%1"), ["variable", "variable"]);
+  assert.deepEqual(typesOf("arr"), ["variable", "variable"]);
+});
+
+test("statement-head shorthand assignments and module properties are recognized as variables", () => {
+  const tokens = tokenize("count + 1\nobj.value@mod++\nmes count");
+  const typesOf = (text) =>
+    tokens.filter((token) => token.text === text).map((token) => token.type);
+  assert.deepEqual(typesOf("count"), ["variable", "variable"]);
+  assert.deepEqual(typesOf("obj"), ["variable"]);
+  assert.deepEqual(typesOf("@mod"), ["module"]);
+  assert.deepEqual(typesOf("mes"), ["command"]);
+});

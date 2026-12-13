@@ -1,3 +1,4 @@
+// 予約語・宣言命令・演算子・修飾子の定義（すべて小文字で比較する）
 const commands = new Set(
   "if else repeat loop continue break return switch swend swbreak case goto gosub oncmd onexit onclick onkey onerror ctype global local int var str wstr sptr wptr double float pval comobj array".split(
     " ",
@@ -9,25 +10,32 @@ const declarations = new Set(
 const operators = new Set(["and", "or", "xor", "not"]);
 const modifiers = new Set(["global", "local", "ctype"]);
 
-// Match a whole literal or comment before looking for identifiers inside it.
+// HSP では文頭の `a + 1` のような記法も複合代入（`a += 1` と同義）として扱われる
+const shorthandAssignmentOperators = new Set(["+", "-", "/", "\\", "^", "|", "&"]);
+// `*name` が乗算ではなくラベル参照になり得る直前トークン
+const labelPrecedingTokens = new Set(["goto", "gosub", ",", "=", "("]);
+
+// コメントや文字列リテラル内の記号を誤認しないよう、先に全体を一括マッチさせる
 const patterns = [
-  /\/\*[\s\S]*?(?:\*\/|$)|(?:\/\/|;)[^\r\n]*/, // comments
-  /\{"(?:\\[\s\S]|"(?!\})|[^"\\])*(?:"\}|\\?$)/, // multiline string
-  /"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?/,
-  /\r\n|[\r\n]|[^\S\r\n]+/,
-  /\$[\da-f]*|0x[\da-f]+|0b[01]+|%\d+|\d+(?:\.\d+)?f?/,
-  /[#@]?[\p{L}_][\p{L}\p{M}\p{N}_]*/u,
-  /\+\+|--|->|<<=?|>>=?|[+*/&|^-]=|==/,
-  /./,
+  /\/\*[\s\S]*?(?:\*\/|$)|(?:\/\/|;)[^\r\n]*/, // ブロックコメント・行コメント（// または ;）
+  /\{"(?:\\[\s\S]|"(?!\})|[^"\\])*(?:"\}|\\?$)/, // 複数行文字列（{" ... "}）
+  /"(?:\\[^\r\n]|[^"\\\r\n])*"?|'(?:\\[^\r\n]|[^'\\\r\n])*'?/, // 単一行文字列・文字リテラル
+  /\r\n|[\r\n]|[^\S\r\n]+/, // 改行・水平空白
+  /\$[\da-f]*|0x[\da-f]+|0b[01]+|%\d+|\d+(?:\.\d+)?f?/, // 数値（16進/2進/10進）およびマクロ引数（%1 等）
+  /[#@]?[\p{L}_][\p{L}\p{M}\p{N}_]*/u, // ディレクティブ（#...）・モジュール（@...）・識別子
+  /\+\+|--|->|<<=?|>>=?|[+*/&|^-]=|==/, // 複数文字の演算子
+  /./, // その他の 1 文字記号
 ];
 const lexeme = new RegExp(patterns.map((pattern) => pattern.source).join("|"), "giu");
-const identifier = /^[\p{L}_]/u;
-const assignment = /^(?:=|\+\+|--|->|[+*/&|^-]=|[<>]{2}=?)$/;
+const identifierPattern = /^[\p{L}_]/u;
+const labelNameStartPattern = /^[\p{L}_@]/u;
+const assignmentPattern = /^(?:=|\+\+|--|->|[+*/&|^-]=|[<>]{2}=?)$/;
 
 /**
+ * 水平空白を読み飛ばし、次に意味のある字句の位置を返す。改行では停止する。
  * @param {string[]} words 字句に分割したソースコード。
  * @param {number} index 探索の開始位置。
- * @returns {number} 水平空白を読み飛ばした位置。改行では停止する。
+ * @returns {number} 水平空白を飛ばした後のインデックス。
  */
 function nextIndex(words, index) {
   while (index < words.length && /^[^\S\r\n]+$/.test(words[index])) index++;
@@ -35,14 +43,17 @@ function nextIndex(words, index) {
 }
 
 /**
- * 配列の添字やモジュール名に続く演算子を調べ、代入先と関数呼び出しを区別する。
+ * 配列添字やモジュール修飾の後に代入系演算子が続くかを調べ、代入先の変数と命令呼び出しを区別する。
  * @param {string[]} words 字句に分割したソースコード。
  * @param {number} index 識別子の直後にある字句の位置。
  * @returns {boolean} 代入または変数を更新する式と判断した場合は true。
  */
 function followsAssignment(words, index) {
+  // メンバーアクセス（.prop）やモジュール修飾（@mod）を読み飛ばす
   while (words[index] === ".") index = nextIndex(words, index + 2);
   if (words[index]?.startsWith("@")) index = nextIndex(words, index + 1);
+
+  // 配列の添字 `a(0, 1)` が続く場合は対応する閉じ括弧まで読み飛ばす
   if (words[index] === "(") {
     let depth = 0;
     do {
@@ -53,25 +64,94 @@ function followsAssignment(words, index) {
     } while (depth);
     index = nextIndex(words, index);
   }
+
+  return assignmentPattern.test(words[index]) || shorthandAssignmentOperators.has(words[index]);
+}
+
+/**
+ * `*` が乗算演算子ではなくラベル（`*name`）の開始かどうかを文脈から判定する。
+ * @param {string[]} words 字句配列。
+ * @param {number} index `*` の位置。
+ * @param {{ statementStart: boolean, firstArgument: boolean, previous: string }} state 解析状態。
+ * @returns {boolean} ラベルの開始であれば true。
+ */
+function isLabelStart(words, index, state) {
   return (
-    assignment.test(words[index]) || ["+", "-", "/", "\\", "^", "|", "&"].includes(words[index])
+    words[index] === "*" &&
+    labelNameStartPattern.test(words[index + 1] ?? "") &&
+    (state.statementStart || state.firstArgument || labelPrecedingTokens.has(state.previous))
+  );
+}
+
+/**
+ * 識別子を宣言文脈・予約語・代入先・既存シンボル表から分類し、必要に応じて解析状態を更新する。
+ * @param {string} name 小文字化した識別子名。
+ * @param {string[]} words 字句配列。
+ * @param {number} next 直後の非空白字句の位置。
+ * @param {{ statementStart: boolean, declaration: string, macroFunction: boolean }} state 解析状態。
+ * @param {Map<string, string>} symbols これまでに解決した識別子の種別マップ。
+ * @returns {string} 決定したトークン種別。
+ */
+function classifyIdentifier(name, words, next, state, symbols) {
+  // `#define global ctype ...` のような宣言に続く修飾子
+  if (state.declaration && modifiers.has(name)) {
+    if (name === "ctype") state.macroFunction = true;
+    return "command";
+  }
+
+  // `#define` / `#func` / `#cfunc` / `#const` / `dim` 等の直後に現れる宣言対象の識別子
+  if (state.declaration && state.declaration !== "#parameters") {
+    let type = "variable";
+    if (state.declaration.endsWith("cfunc") || state.macroFunction) {
+      type = "function";
+    } else if (
+      state.declaration.endsWith("func") ||
+      state.declaration === "#define" ||
+      state.declaration === "#const"
+    ) {
+      type = "command";
+    }
+    symbols.set(name, type);
+    state.declaration = state.declaration === "#define" ? "#parameters" : "";
+    state.macroFunction = false;
+    return type;
+  }
+
+  if (commands.has(name) || declarations.has(name)) {
+    if (declarations.has(name)) state.declaration = name;
+    return "command";
+  }
+  if (operators.has(name)) return "plain";
+
+  // 文頭で代入演算子が続く識別子は変数として登録する
+  if (state.statementStart && followsAssignment(words, next)) {
+    symbols.set(name, "variable");
+    return "variable";
+  }
+
+  // 登録済みシンボルを優先し、未登録なら位置と直後の `(` から推定する
+  return (
+    symbols.get(name) ??
+    (state.statementStart ? "command" : words[next] === "(" ? "function" : "variable")
   );
 }
 
 /**
  * 空白、コメント、改行を保持しながら HSP のソースコードを分類する。
  * @param {string} source 解析対象のソースコード。
- * @returns {{type: string, text: string}[]} 入力順の字句。text を連結すると元のコードになる。
+ * @returns {{ type: string, text: string }[]} 入力順の字句。text を連結すると元のコードになる。
  */
 export function tokenize(source) {
   const words = source.match(lexeme) ?? [];
   const symbols = new Map();
   const tokens = [];
-  let statementStart = true;
-  let firstArgument = false;
-  let previous = "";
-  let declaration = "";
-  let macroFunction = false;
+  const state = {
+    statementStart: true,
+    firstArgument: false,
+    previous: "",
+    declaration: "",
+    macroFunction: false,
+  };
 
   for (let index = 0; index < words.length; index++) {
     let text = words[index];
@@ -79,60 +159,41 @@ export function tokenize(source) {
     const next = nextIndex(words, index + 1);
     let type = "plain";
 
-    if (/^(?:;|\/\/|\/\*)/.test(text)) type = "comment";
-    else if (/^(?:["']|\{")/.test(text)) type = "string";
-    else if (/^#/.test(text)) {
+    if (/^(?:;|\/\/|\/\*)/.test(text)) {
+      type = "comment";
+    } else if (/^(?:["']|\{")/.test(text)) {
+      type = "string";
+    } else if (text.startsWith("#")) {
       type = "directive";
-      declaration = name;
-      macroFunction = false;
-    } else if (/^@/.test(text)) type = "module";
-    else if (/^[\d$%]/.test(text)) {
-      type = name.startsWith("%") && declaration === "#parameters" ? "variable" : "number";
-    } else if (
-      text === "*" &&
-      /^[\p{L}_@]/u.test(words[index + 1] ?? "") &&
-      (statementStart || firstArgument || ["goto", "gosub", ",", "=", "("].includes(previous))
-    ) {
+      state.declaration = name;
+      state.macroFunction = false;
+    } else if (text.startsWith("@")) {
+      type = "module";
+    } else if (/^[\d$%]/.test(text)) {
+      // `#define` の仮引数（%1 等）は数値ではなく変数として扱う
+      type = name.startsWith("%") && state.declaration === "#parameters" ? "variable" : "number";
+    } else if (isLabelStart(words, index, state)) {
       text += words[++index];
-      type = statementStart ? "label-definition" : "label-reference";
-    } else if (identifier.test(text)) {
-      if (declaration && modifiers.has(name)) {
-        type = "command";
-        if (name === "ctype") macroFunction = true;
-      } else if (declaration && declaration !== "#parameters") {
-        if (declaration.endsWith("cfunc") || macroFunction) type = "function";
-        else if (
-          declaration.endsWith("func") ||
-          declaration === "#define" ||
-          declaration === "#const"
-        )
-          type = "command";
-        else type = "variable";
-        symbols.set(name, type);
-        declaration = declaration === "#define" ? "#parameters" : "";
-      } else if (commands.has(name) || declarations.has(name)) type = "command";
-      else if (operators.has(name)) type = "plain";
-      else if (statementStart && followsAssignment(words, next)) {
-        type = "variable";
-        symbols.set(name, type);
-      } else {
-        type =
-          symbols.get(name) ??
-          (statementStart ? "command" : words[next] === "(" ? "function" : "variable");
-      }
-      if (type === "command" && declarations.has(name)) declaration = name;
+      type = state.statementStart ? "label-definition" : "label-reference";
+    } else if (identifierPattern.test(text)) {
+      type = classifyIdentifier(name, words, next, state, symbols);
     }
+
     tokens.push({ type, text });
+
+    // 改行やマルチステートメント区切り（:）・ブロック境界（{ }）で文の状態をリセットする
     if (/^[\r\n]/.test(text) || text === ":" || text === "{" || text === "}") {
-      statementStart = true;
-      firstArgument = false;
-      declaration = "";
-      previous = "";
+      state.statementStart = true;
+      state.firstArgument = false;
+      state.declaration = "";
+      state.macroFunction = false;
+      state.previous = "";
     } else if (type !== "comment" && /\S/.test(text)) {
-      firstArgument = statementStart && type === "command";
-      statementStart = false;
-      previous = name;
+      state.firstArgument = state.statementStart && type === "command";
+      state.statementStart = false;
+      state.previous = name;
     }
   }
+
   return tokens;
 }

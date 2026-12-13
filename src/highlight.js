@@ -1,6 +1,48 @@
 import { tokenize } from "./tokenize.js";
 
 const copyButtons = new WeakMap();
+const COPY_FEEDBACK_MS = 1500;
+const SYMBOL_SELECTOR = [
+  ".hsp-command",
+  ".hsp-function",
+  ".hsp-variable",
+  ".hsp-label-reference",
+  ".hsp-label-definition",
+  ".hsp-directive",
+  ".hsp-module",
+].join(", ");
+
+/**
+ * ブラウザーの言語設定に応じたコピーボタンの表示文言を返す。
+ * @returns {{ idle: string, copied: string, fallback: string }} 各状態のボタン文言。
+ */
+function getCopyLabels() {
+  const japanese = (navigator.language ?? "").toLowerCase().startsWith("ja");
+  return japanese
+    ? {
+        idle: "コピー",
+        copied: "コピーしました",
+        fallback: "コードを選択しました。コピーしてください",
+      }
+    : {
+        idle: "Copy",
+        copied: "Copied",
+        fallback: "Code selected. Press Ctrl+C or ⌘C.",
+      };
+}
+
+/**
+ * クリップボード API が使えない環境向けに、対象要素のテキスト全体を選択状態にする。
+ * @param {HTMLElement} element 選択対象の要素。
+ */
+function selectElementContents(element) {
+  const doc = element.ownerDocument;
+  const range = doc.createRange();
+  range.selectNodeContents(element);
+  const selection = doc.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
 
 /**
  * 設定に従ってコードブロックの直後にコピーボタンを追加または削除する。
@@ -15,40 +57,36 @@ function updateCopyButton(pre, enabled) {
     return;
   }
   if (existing?.isConnected) return;
+
+  const labels = getCopyLabels();
   const button = pre.ownerDocument.createElement("button");
   button.type = "button";
   button.className = "hsp-copy";
-  const japanese = navigator.language.toLowerCase().startsWith("ja");
-  const label = japanese ? "コピー" : "Copy";
+  button.textContent = labels.idle;
+
   let resetTimer;
-  button.textContent = label;
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(pre.textContent);
-      button.textContent = japanese ? "コピーしました" : "Copied";
+      button.textContent = labels.copied;
     } catch {
-      const range = pre.ownerDocument.createRange();
-      range.selectNodeContents(pre);
-      const selection = pre.ownerDocument.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      button.textContent = japanese
-        ? "コードを選択しました。コピーしてください"
-        : "Code selected. Press Ctrl+C or ⌘C.";
+      selectElementContents(pre);
+      button.textContent = labels.fallback;
     }
     pre.classList.add("hsp-copy-feedback");
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => {
-      button.textContent = label;
+      button.textContent = labels.idle;
       pre.classList.remove("hsp-copy-feedback");
-    }, 1500);
+    }, COPY_FEEDBACK_MS);
   });
+
   pre.after(button);
   copyButtons.set(pre, button);
 }
 
 /**
- * 識別子の強調と、ラベル参照から定義への往復操作を設定する。
+ * 識別子のホバー強調と、ラベル参照から定義への往復操作を設定する。
  * @param {DocumentFragment} fragment 色分け済みの行を含む断片。
  * @param {boolean} labels ラベルへの移動を有効にするかどうか。
  */
@@ -56,44 +94,51 @@ function enableNavigation(fragment, labels) {
   const occurrences = new Map();
   const definitions = new Map();
   const destinations = new Map();
-  for (const span of fragment.querySelectorAll(
-    ".hsp-command, .hsp-function, .hsp-variable, .hsp-label-reference, .hsp-label-definition, .hsp-directive, .hsp-module",
-  )) {
+
+  for (const span of fragment.querySelectorAll(SYMBOL_SELECTOR)) {
     const name = span.textContent.toLowerCase();
     if (!occurrences.has(name)) occurrences.set(name, []);
     occurrences.get(name).push(span);
     if (span.classList.contains("hsp-label-definition")) definitions.set(name, span);
   }
+
   /** @param {MouseEvent} event 同名の識別子を強調または解除するマウスイベント。 */
   function mark(event) {
-    const name = event.currentTarget.textContent.toLowerCase();
     const symbol = event.currentTarget;
+    const name = symbol.dataset.hspSymbol;
+    // `data-hsp-shared-symbols` が付いた pre 同士は、ページ内の別ブロックにも強調を共有する
     const group = symbol.closest("pre[data-hsp-shared-symbols]")
       ? symbol.ownerDocument.querySelectorAll(
           `pre[data-hsp-shared-symbols] [data-hsp-symbol="${CSS.escape(name)}"]`,
         )
       : occurrences.get(name);
-    for (const span of group) span.classList.toggle("hsp-match", event.type === "mouseenter");
+    const active = event.type === "mouseenter";
+    for (const span of group) span.classList.toggle("hsp-match", active);
   }
-  for (const group of occurrences.values()) {
+
+  for (const [name, group] of occurrences) {
     for (const span of group) {
-      span.dataset.hspSymbol = span.textContent.toLowerCase();
+      span.dataset.hspSymbol = name;
       span.addEventListener("mouseenter", mark);
       span.addEventListener("mouseleave", mark);
     }
   }
-  /** @param {MouseEvent|KeyboardEvent} event ラベルの移動を開始する操作。 */
+
+  /** @param {MouseEvent | KeyboardEvent} event ラベルの移動を開始する操作。 */
   function jump(event) {
     if (event.type === "keydown" && event.key !== "Enter") return;
     const from = event.currentTarget;
     const to = destinations.get(from);
     if (!to) return;
     event.preventDefault();
+    // 移動先から元の位置へ戻れるよう、逆方向のリンクを登録する
     connect(to, from);
     to.focus({ preventScroll: true });
     to.scrollIntoView({ block: "center", inline: "nearest" });
   }
+
   /**
+   * 移動元ラベルに操作イベントと移動先を紐づける（同一リスナーの再登録は DOM 仕様上重複しない）。
    * @param {HTMLElement} from 移動元のラベル。
    * @param {HTMLElement} to 操作時にフォーカスするラベル。
    */
@@ -104,6 +149,7 @@ function enableNavigation(fragment, labels) {
     from.addEventListener("click", jump);
     from.addEventListener("keydown", jump);
   }
+
   if (!labels) return;
   for (const reference of fragment.querySelectorAll(".hsp-label-reference")) {
     const definition = definitions.get(reference.textContent.toLowerCase());
@@ -112,18 +158,19 @@ function enableNavigation(fragment, labels) {
 }
 
 /**
- * 元の空行と改行を保持してコードを描画し、要素の属性に応じた操作を設定する。
- * @param {HTMLPreElement} pre HSP のソースコードを含む要素。
- * @returns {void}
+ * ソースコードを字句解析し、改行・空行を保持した行単位の DocumentFragment を組み立てる。
+ * @param {Document} doc ノード生成に使う文書。
+ * @param {string} source 色分け対象の HSP ソースコード。
+ * @returns {DocumentFragment} 行ごとの span を含む断片。
  */
-export function highlight(pre) {
-  const doc = pre.ownerDocument;
+function buildHighlightedFragment(doc, source) {
   const fragment = doc.createDocumentFragment();
   let line = doc.createElement("span");
   line.className = "hsp-line";
   fragment.append(line);
 
-  for (const { type, text } of tokenize(pre.textContent)) {
+  for (const { type, text } of tokenize(source)) {
+    // 複数行コメント・複数行文字列の途中にある改行も分割して行番号と整合させる
     for (const part of text.split(/(\r\n|\r|\n)/)) {
       if (!part) continue;
       if (/^[\r\n]/.test(part)) {
@@ -140,13 +187,34 @@ export function highlight(pre) {
       }
     }
   }
+  return fragment;
+}
+
+/**
+ * `data-hsp-*` 属性の真偽値を読み取る。未指定の場合は既定値を返す。
+ * @param {HTMLElement} pre 対象要素。
+ * @param {string} key `dataset` 上のキー名。
+ * @param {boolean} fallback 未指定時の既定値。
+ * @returns {boolean} 機能が有効であれば true。
+ */
+function isFeatureEnabled(pre, key, fallback) {
+  return pre.dataset[key] === undefined ? fallback : pre.dataset[key] !== "false";
+}
+
+/**
+ * 元の空行と改行を保持してコードを描画し、要素の属性に応じた操作を設定する。
+ * @param {HTMLPreElement} pre HSP のソースコードを含む要素。
+ * @returns {void}
+ */
+export function highlight(pre) {
+  const fragment = buildHighlightedFragment(pre.ownerDocument, pre.textContent);
   const interactive = pre.classList.contains("hsp-interactive");
-  const enabled = (key, fallback) =>
-    pre.dataset[key] === undefined ? fallback : pre.dataset[key] !== "false";
-  const labels = enabled("hspLabels", interactive);
-  pre.classList.toggle("hsp-numbered", enabled("hspLines", interactive));
+  const labels = isFeatureEnabled(pre, "hspLabels", interactive);
+
+  pre.classList.toggle("hsp-numbered", isFeatureEnabled(pre, "hspLines", interactive));
   if (interactive || labels) enableNavigation(fragment, labels);
-  updateCopyButton(pre, enabled("hspCopy", false));
+  updateCopyButton(pre, isFeatureEnabled(pre, "hspCopy", false));
+
   pre.replaceChildren(fragment);
   pre.classList.add("hsp-highlighted");
 }
