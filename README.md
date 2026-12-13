@@ -13,6 +13,8 @@ HTML の `<pre>` に書いた HSP (Hot Soup Processor) のコードを色分け�
 loop</pre>
 ```
 
+`<pre class="language-hsp hsp-interactive">` と指定すると左側に行番号が付きます。`goto *ee` の `*ee` をクリックすると同じブロックの定義へ移動し、定義をクリックすると元の参照に戻ります。識別子にマウスを重ねると同じ名前も強調されます。
+
 npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsp-highlight@1.0.0/lib/index.js` に変更して使えます。バンドラーを使う場合は `npm install hsp-highlight` の後、エントリーポイントで `import "hsp-highlight"` を実行します。
 
 任意のクラス名も指定できます。次の例は `<pre class="sample">` を対象にします。後から追加したコードにも、追加後に同じ関数を呼び出して適用できます。
@@ -44,3 +46,11 @@ MOD は `hsp.tv/play/pforum.php` の投稿本文内の `pre` に色分け、行�
 ## npm 配布物の確認
 
 リポジトリ直下で `npm pack --dry-run` を実行すると、公開対象のファイルを確認できます。ライブラリのコードとテーマは `lib/`、掲示板固有のコードと Manifest V3 の設定は `extension/` にあります。
+
+## 使い方と動作デモ（GitHub Pages）
+
+`docs/` に、HSP コードを編集しながら色分けを確認できる日本語のガイドがあります。ローカルではリポジトリ直下で `python -m http.server 8000 --directory docs` を実行し、ブラウザーで `http://localhost:8000/` を開いてください。
+
+公開元は GitHub の Settings → Pages → Deploy from a branch で `master` と `/docs` を選択します。[GitHub Pages の公開元の設定](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+デモは公開フォルダ内のライブラリを読み込みます。`lib/` を更新したときは、リポジトリ直下で `Copy-Item lib/* docs/lib/ -Force`（PowerShell）を実行し、更新したファイルを一緒にコミットしてください。

@@ -1,34 +1,5 @@
 import { highlight } from "./lib/highlight.js";
 
-function enableSymbolNavigation(pre) {
-  const occurrences = new Map();
-  const definitions = new Map();
-  const destinations = new Map();
-  for (const span of pre.querySelectorAll(".hsp-variable, .hsp-function, .hsp-command, .hsp-module, .hsp-directive, .hsp-label-definition, .hsp-label-reference")) {
-    const name = span.textContent.toLowerCase();
-    if (!occurrences.has(name)) occurrences.set(name, []);
-    occurrences.get(name).push(span);
-    if (span.classList.contains("hsp-label-definition")) definitions.set(name, span);
-  }
-  for (const span of pre.querySelectorAll(".hsp-label-reference")) {
-    const target = definitions.get(span.textContent.toLowerCase());
-    if (target) destinations.set(span, target);
-  }
-  function mark(event) {
-    const group = occurrences.get(event.target.textContent.toLowerCase());
-    if (!group?.includes(event.target)) return;
-    for (const span of group) span.classList.toggle("hsp-match", event.type === "mouseover");
-  }
-  pre.addEventListener("mouseover", mark);
-  pre.addEventListener("mouseout", mark);
-  pre.addEventListener("click", ({ target }) => {
-    const destination = destinations.get(target);
-    if (!destination) return;
-    destinations.set(destination, target);
-    destination.scrollIntoView({ block: "center", behavior: "smooth" });
-  });
-}
-
 function addCopyButton(pre, source) {
   const button = pre.ownerDocument.createElement("button");
   button.type = "button";
@@ -56,9 +27,8 @@ export function applyMod(doc) {
     for (const br of pre.querySelectorAll("br")) br.replaceWith("\n");
     const source = pre.textContent.replace(/^\n+|\n+$/g, "");
     pre.textContent = source;
+    pre.classList.add("hsp-bbs-code", "hsp-interactive");
     highlight(pre);
-    pre.classList.add("hsp-bbs-code");
     addCopyButton(pre, source);
-    enableSymbolNavigation(pre);
   }
 }

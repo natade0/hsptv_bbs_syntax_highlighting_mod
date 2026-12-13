@@ -8,3 +8,21 @@
 .hsp-highlighted .hsp-label-reference { color: #00d; font-weight: bold; }
 .hsp-highlighted .hsp-module { color: #080; }
 .hsp-highlighted .hsp-variable { color: #71e; }
+
+.hsp-interactive { counter-reset: hsp-line; }
+.hsp-interactive .hsp-line { counter-increment: hsp-line; }
+.hsp-interactive .hsp-line:nth-child(even) { background: #f0f0f0; }
+.hsp-interactive .hsp-line::before {
+  content: counter(hsp-line);
+  display: inline-block;
+  min-width: 3ch;
+  margin-right: 1em;
+  padding: 0 .6em;
+  border-right: 1px solid silver;
+  text-align: right;
+  color: gray;
+  user-select: none;
+}
+.hsp-interactive .hsp-match { background: yellow; }
+.hsp-interactive [role="link"] { cursor: pointer; text-decoration: underline; }
+.hsp-interactive [role="link"]:focus { outline: 2px solid currentColor; }
