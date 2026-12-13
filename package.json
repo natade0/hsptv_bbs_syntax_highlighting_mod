@@ -1,6 +1,6 @@
 {
   "name": "hsptv-bbs-syntax-highlight",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Syntax highlighting for Hot Soup Processor code in HTML pre elements",
   "type": "module",
   "main": "./dist/hsptv-bbs-syntax-highlight.min.js",
@@ -12,14 +12,25 @@
   ],
   "author": "natade <natade3@gmail.com> (https://github.com/natade0)",
   "license": "MIT",
+  "homepage": "https://natade0.github.io/hsptv_bbs_syntax_highlighting_mod/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod.git"
   },
+  "bugs": {
+    "url": "https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod/issues"
+  },
   "keywords": [
     "hsp",
+    "hsp3",
+    "hsptv",
     "hot-soup-processor",
-    "syntax-highlighting"
+    "syntax-highlighting",
+    "syntax-highlighter",
+    "code-highlight",
+    "dark-mode",
+    "esm",
+    "browser"
   ],
   "devDependencies": {
     "@rollup/plugin-terser": "^1.1.0",
