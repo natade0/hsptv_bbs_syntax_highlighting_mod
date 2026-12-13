@@ -12,7 +12,8 @@ HTML の `<pre>` に書いた HSP (Hot Soup Processor) のコードを色分け�
 
 ```html
 <script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"></script>
-<pre class="language-hsp">repeat 3
+<pre class="language-hsp">
+repeat 3
     mes "こんにちは"
 loop</pre>
 ```
@@ -40,10 +41,10 @@ npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-synt
 
 Windows で対象ブラウザーのバッチを実行してください。Windows PowerShell のみでビルドできます。
 
-| ブラウザー | バッチ | 出力 |
-| --- | --- | --- |
-| Chrome | `extension\script\build-chrome.bat` | `extension\dist\hsptv-bbs-chrome.zip` |
-| Firefox | `extension\script\build-firefox.bat` | `extension\dist\hsptv-bbs-firefox.xpi` |
+| ブラウザー | バッチ                               | 出力                                   |
+| ---------- | ------------------------------------ | -------------------------------------- |
+| Chrome     | `extension\script\build-chrome.bat`  | `extension\dist\hsptv-bbs-chrome.zip`  |
+| Firefox    | `extension\script\build-firefox.bat` | `extension\dist\hsptv-bbs-firefox.xpi` |
 
 Chrome では ZIP を展開し、`chrome://extensions` のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」から展開先を選びます。Firefox では `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選びます。生成する XPI は開発用の未署名版です。
 

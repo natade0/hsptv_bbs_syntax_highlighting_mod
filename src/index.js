@@ -2,6 +2,11 @@ import theme from "./highlight.css";
 import { highlight as render } from "./highlight.js";
 export { tokenize } from "./tokenize.js";
 
+/**
+ * 要素が属する文書にテーマを一度だけ追加し、HSP コードを色分けする。
+ * @param {HTMLPreElement} pre 表示を更新するコードブロック。
+ * @returns {void}
+ */
 export function highlight(pre) {
   const doc = pre.ownerDocument;
   if (!doc.querySelector("style[data-hsptv-bbs-theme]")) {
@@ -13,7 +18,12 @@ export function highlight(pre) {
   render(pre);
 }
 
-/** Apply the bundled theme and highlight matching pre elements in a document. */
+/**
+ * 指定したクラスを持つ文書内のすべての pre 要素を色分けする。
+ * @param {string} [className="language-hsp"] 先頭にドットを付けないクラス名。
+ * @param {Document} [doc=document] コードブロックを検索する文書。
+ * @returns {void}
+ */
 export function highlightAll(className = "language-hsp", doc = document) {
   for (const pre of doc.querySelectorAll(`pre.${CSS.escape(className)}`)) highlight(pre);
 }

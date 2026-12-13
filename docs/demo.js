@@ -12,7 +12,7 @@ count = 0
     mes count
     count++
     if count < LIMIT : goto *ee
-end`
+end`,
 };
 
 function render() {

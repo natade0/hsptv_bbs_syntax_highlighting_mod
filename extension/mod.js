@@ -10,6 +10,5 @@ export function applyMod(doc) {
     pre.dataset.hspSharedSymbols = "";
     pre.dataset.hspCopy = "true";
     highlight(pre);
-
   }
 }

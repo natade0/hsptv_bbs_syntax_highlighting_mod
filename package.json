@@ -23,9 +23,12 @@
   ],
   "devDependencies": {
     "@rollup/plugin-terser": "^1.1.0",
+    "prettier": "3.10.2",
     "rollup": "^4.71.0"
   },
   "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "build": "rollup -c",
     "prepack": "npm run build",
     "test": "node --test test/tokenize.test.js"

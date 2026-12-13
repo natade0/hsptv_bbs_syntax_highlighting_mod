@@ -1,32 +1,75 @@
-.hsp-highlighted .hsp-number { color: #c00; }
-.hsp-highlighted .hsp-string { color: #080; font-weight: bold; }
-.hsp-highlighted .hsp-comment { color: #550; }
-.hsp-highlighted .hsp-function { color: #505; }
-.hsp-highlighted .hsp-command { color: #008; }
-.hsp-highlighted .hsp-directive { color: #00f; }
+.hsp-highlighted .hsp-number {
+  color: #c00;
+}
+.hsp-highlighted .hsp-string {
+  color: #080;
+  font-weight: bold;
+}
+.hsp-highlighted .hsp-comment {
+  color: #550;
+}
+.hsp-highlighted .hsp-function {
+  color: #505;
+}
+.hsp-highlighted .hsp-command {
+  color: #008;
+}
+.hsp-highlighted .hsp-directive {
+  color: #00f;
+}
 .hsp-highlighted .hsp-label-definition,
-.hsp-highlighted .hsp-label-reference { color: #00d; font-weight: bold; }
-.hsp-highlighted .hsp-module { color: #080; }
-.hsp-highlighted .hsp-variable { color: #71e; }
+.hsp-highlighted .hsp-label-reference {
+  color: #00d;
+  font-weight: bold;
+}
+.hsp-highlighted .hsp-module {
+  color: #080;
+}
+.hsp-highlighted .hsp-variable {
+  color: #71e;
+}
 
-.hsp-numbered { counter-reset: hsp-line; }
-.hsp-numbered .hsp-line { counter-increment: hsp-line; }
-.hsp-numbered .hsp-line:nth-child(even) { background: #f0f0f0; }
+.hsp-numbered {
+  counter-reset: hsp-line;
+}
+.hsp-numbered .hsp-line {
+  counter-increment: hsp-line;
+}
+.hsp-numbered .hsp-line:nth-child(even) {
+  background: #f0f0f0;
+}
 .hsp-numbered .hsp-line::before {
   content: counter(hsp-line);
   display: inline-block;
   min-width: 3ch;
   margin-right: 1em;
-  padding: 0 .6em;
+  padding: 0 0.6em;
   border-right: 1px solid silver;
   text-align: right;
   color: gray;
   user-select: none;
 }
-.hsp-highlighted .hsp-match { background: yellow; }
-.hsp-highlighted [role="link"] { cursor: pointer; text-decoration: underline; }
-.hsp-highlighted [role="link"]:focus { outline: 2px solid currentColor; }
-.hsp-highlighted.hsp-copy-feedback { background: #bee; }
-.hsp-copy { display: block; margin: 0 1em .5em auto; cursor: pointer; }
-.hsp-copy:hover { background: #eee; }
-.hsp-copy:active { background: #ccc; }
+.hsp-highlighted .hsp-match {
+  background: yellow;
+}
+.hsp-highlighted [role="link"] {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.hsp-highlighted [role="link"]:focus {
+  outline: 2px solid currentColor;
+}
+.hsp-highlighted.hsp-copy-feedback {
+  background: #bee;
+}
+.hsp-copy {
+  display: block;
+  margin: 0 1em 0.5em auto;
+  cursor: pointer;
+}
+.hsp-copy:hover {
+  background: #eee;
+}
+.hsp-copy:active {
+  background: #ccc;
+}

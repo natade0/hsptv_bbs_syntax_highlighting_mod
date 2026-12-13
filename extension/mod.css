@@ -1,6 +1,6 @@
 .main .hsp-bbs-code {
   margin: 0 1em 1em 0;
-  padding: .6em 0;
+  padding: 0.6em 0;
   overflow-x: auto;
   border: 1px solid gray;
   border-radius: 5px;
@@ -9,4 +9,8 @@
   white-space: pre;
   tab-size: 4;
 }
-.main .quotation { color: #397d79; border-left: 2px solid #bee; padding-left: .5em; }
+.main .quotation {
+  color: #397d79;
+  border-left: 2px solid #bee;
+  padding-left: 0.5em;
+}

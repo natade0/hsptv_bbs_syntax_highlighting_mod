@@ -1,83 +1,140 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="HSP のコードを HTML 上で色分けする hsptv-bbs-syntax-highlight の使い方と、編集できるデモ。">
-  <title>hsptv-bbs-syntax-highlight | 使い方と動作デモ</title>
-  <link rel="stylesheet" href="./site.css">
-  <script type="module" src="./demo.js"></script>
-</head>
-<body>
-  <header>
-    <nav aria-label="メインナビゲーション">
-      <a class="brand" href="#top"><span aria-hidden="true">*</span> hsptv-bbs-syntax-highlight</a>
-      <div><a href="#usage">使い方</a> <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod">GitHub ↗</a></div>
-    </nav>
-  </header>
-  <main id="top">
-    <h1>hsptv-bbs-syntax-highlight</h1>
-    <p class="intro">HTML に書いた HSP コードを色分けする、小さな ES モジュール。</p>
-
-    <section aria-labelledby="demo-title">
-      <div class="toolbar">
-        <h2 id="demo-title">動作デモ</h2>
-        <div class="controls">
-          <label for="sample">サンプル</label>
-          <select id="sample">
-            <option value="label">ラベルとジャンプ</option>
-            <option value="repeat">繰り返しと文字列</option>
-          </select>
-          <button type="button" id="reset">元に戻す</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="HSP のコードを HTML 上で色分けする hsptv-bbs-syntax-highlight の使い方と、編集できるデモ。"
+    />
+    <title>hsptv-bbs-syntax-highlight | 使い方と動作デモ</title>
+    <link rel="stylesheet" href="./site.css" />
+    <script type="module" src="./demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="メインナビゲーション">
+        <a class="brand" href="#top"
+          ><span aria-hidden="true">*</span> hsptv-bbs-syntax-highlight</a
+        >
+        <div>
+          <a href="#usage">使い方</a>
+          <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod">GitHub ↗</a>
         </div>
-      </div>
-      <p id="demo-help">色分け結果で <code>goto *ee</code> の <code>*ee</code> をクリックすると定義行へ移動します。定義をクリックすると、元の参照行に戻れます。</p>
-      <fieldset class="controls" id="features"><legend>表示と操作</legend>
-        <label><input type="checkbox" data-option="hspCopy" checked> コピー</label>
-        <label><input type="checkbox" data-option="hspLines" checked> 行番号</label>
-        <label><input type="checkbox" data-option="hspLabels" checked> ラベル移動</label>
-      </fieldset>
-      <div class="workbench">
-        <div class="pane editor">
-          <label class="caption" for="source">HSP コード</label>
-          <textarea id="source" aria-describedby="demo-help" spellcheck="false" autocapitalize="off" wrap="off">; メッセージを3回表示
+      </nav>
+    </header>
+    <main id="top">
+      <h1>hsptv-bbs-syntax-highlight</h1>
+      <p class="intro">HTML に書いた HSP コードを色分けする、小さな ES モジュール。</p>
+
+      <section aria-labelledby="demo-title">
+        <div class="toolbar">
+          <h2 id="demo-title">動作デモ</h2>
+          <div class="controls">
+            <label for="sample">サンプル</label>
+            <select id="sample">
+              <option value="label">ラベルとジャンプ</option>
+              <option value="repeat">繰り返しと文字列</option>
+            </select>
+            <button type="button" id="reset">元に戻す</button>
+          </div>
+        </div>
+        <p id="demo-help">
+          色分け結果で <code>goto *ee</code> の
+          <code>*ee</code>
+          をクリックすると定義行へ移動します。定義をクリックすると、元の参照行に戻れます。
+        </p>
+        <fieldset class="controls" id="features">
+          <legend>表示と操作</legend>
+          <label><input type="checkbox" data-option="hspCopy" checked /> コピー</label>
+          <label><input type="checkbox" data-option="hspLines" checked /> 行番号</label>
+          <label><input type="checkbox" data-option="hspLabels" checked /> ラベル移動</label>
+        </fieldset>
+        <div class="workbench">
+          <div class="pane editor">
+            <label class="caption" for="source">HSP コード</label>
+            <textarea
+              id="source"
+              aria-describedby="demo-help"
+              spellcheck="false"
+              autocapitalize="off"
+              wrap="off"
+            >
+; メッセージを3回表示
 repeat 3
     mes "こんにちは、HSP！"
     mes cnt + 1
 loop</textarea>
+          </div>
+          <div class="pane result">
+            <h3 class="caption" id="result-title">色分け結果</h3>
+            <pre
+              class="language-hsp hsp-interactive"
+              id="preview"
+              aria-labelledby="result-title"
+              tabindex="0"
+            ></pre>
+          </div>
         </div>
-        <div class="pane result">
-          <h3 class="caption" id="result-title">色分け結果</h3>
-          <pre class="language-hsp hsp-interactive" id="preview" aria-labelledby="result-title" tabindex="0"></pre>
-        </div>
-      </div>
-      <noscript>動作デモを使うには JavaScript を有効にしてください。</noscript>
-    </section>
+        <noscript>動作デモを使うには JavaScript を有効にしてください。</noscript>
+      </section>
 
-    <section id="usage" aria-labelledby="usage-title">
-      <h2 id="usage-title">自分のページで使う</h2>
-      <h3>HTML に組み込む</h3>
-      <p>リポジトリの <code>dist/</code> を HTML と同じ階層にコピーし、モジュールを読み込みます。HTTP サーバーからページを開くと、<code>language-hsp</code> クラスの付いたすべての <code>pre</code> にテーマが適用されます。</p>
-      <pre class="snippet"><code>&lt;script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"&gt;&lt;/script&gt;
+      <section id="usage" aria-labelledby="usage-title">
+        <h2 id="usage-title">自分のページで使う</h2>
+        <h3>HTML に組み込む</h3>
+        <p>
+          リポジトリの <code>dist/</code> を HTML
+          と同じ階層にコピーし、モジュールを読み込みます。HTTP サーバーからページを開くと、<code
+            >language-hsp</code
+          >
+          クラスの付いたすべての <code>pre</code> にテーマが適用されます。
+        </p>
+        <pre
+          class="snippet"
+        ><code>&lt;script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"&gt;&lt;/script&gt;
 &lt;pre class="language-hsp"&gt;mes "Hello, HSP!"&lt;/pre&gt;</code></pre>
-      <p>行番号、ラベル移動、同じ識別子の強調を使うには、デモと同じように <code>class="language-hsp hsp-interactive"</code> を指定します。ラベルは Tab キーで選び、Enter キーでも移動できます。</p>
-      <p>コピー、行番号、ラベル移動は個別にも指定できます。各属性を <code>true</code> で有効、<code>false</code> で無効にします。</p>
-      <pre class="snippet"><code>&lt;pre class="language-hsp" data-hsp-copy="true" data-hsp-lines="true" data-hsp-labels="false"&gt;mes "Hello"&lt;/pre&gt;</code></pre>
-      <h3>好きなクラス名を使う</h3>
-      <p><code>highlightAll()</code> にクラス名を渡します。後から追加したコードにも、追加後に同じ関数を呼んで適用できます。</p>
-      <pre class="snippet"><code>&lt;pre class="sample"&gt;mes "こんにちは"&lt;/pre&gt;
+        <p>
+          行番号、ラベル移動、同じ識別子の強調を使うには、デモと同じように
+          <code>class="language-hsp hsp-interactive"</code> を指定します。ラベルは Tab
+          キーで選び、Enter キーでも移動できます。
+        </p>
+        <p>
+          コピー、行番号、ラベル移動は個別にも指定できます。各属性を <code>true</code> で有効、<code
+            >false</code
+          >
+          で無効にします。
+        </p>
+        <pre
+          class="snippet"
+        ><code>&lt;pre class="language-hsp" data-hsp-copy="true" data-hsp-lines="true" data-hsp-labels="false"&gt;mes "Hello"&lt;/pre&gt;</code></pre>
+        <h3>好きなクラス名を使う</h3>
+        <p>
+          <code>highlightAll()</code>
+          にクラス名を渡します。後から追加したコードにも、追加後に同じ関数を呼んで適用できます。
+        </p>
+        <pre class="snippet"><code>&lt;pre class="sample"&gt;mes "こんにちは"&lt;/pre&gt;
 &lt;script type="module"&gt;
   import { highlightAll } from "./dist/hsptv-bbs-syntax-highlight.min.js";
   highlightAll("sample");
 &lt;/script&gt;</code></pre>
-      <h3>編集したコードを色分けする</h3>
-      <p>テーマを読み込んだページでは、<code>highlight(pre)</code> でひとつの要素を更新できます。このデモも、入力のたびに同じ処理を呼び出しています。</p>
-      <pre class="snippet"><code>import { highlight } from "./dist/hsptv-bbs-syntax-highlight.min.js";
+        <h3>編集したコードを色分けする</h3>
+        <p>
+          テーマを読み込んだページでは、<code>highlight(pre)</code>
+          でひとつの要素を更新できます。このデモも、入力のたびに同じ処理を呼び出しています。
+        </p>
+        <pre
+          class="snippet"
+        ><code>import { highlight } from "./dist/hsptv-bbs-syntax-highlight.min.js";
 
 preview.textContent = source.value;
 highlight(preview);</code></pre>
-    </section>
-  </main>
-  <footer>hsptv-bbs-syntax-highlight · MIT License <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod#readme">掲示板 MOD の使い方 ↗</a></footer>
-</body>
+      </section>
+    </main>
+    <footer>
+      hsptv-bbs-syntax-highlight · MIT License
+      <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod#readme"
+        >掲示板 MOD の使い方 ↗</a
+      >
+    </footer>
+  </body>
 </html>

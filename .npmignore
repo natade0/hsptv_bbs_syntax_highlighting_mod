@@ -1,0 +1,10 @@
+# package.json の files で配布する JS を指定する。ビルド成果物は除外しない。
+/src/
+/docs/
+/extension/
+/test/
+/node_modules/
+/rollup.config.js
+/.prettier*
+/.gitattributes
+/*.tgz

@@ -8,13 +8,17 @@
     "48": "icons/icon_x48.png",
     "128": "icons/icon_x128.png"
   },
-  "content_scripts": [{
-    "matches": ["*://hsp.tv/play/pforum.php", "*://hsp.tv/play/pforum.php?*"],
-    "js": ["content.js"],
-    "css": ["src/highlight.css", "mod.css"]
-  }],
-  "web_accessible_resources": [{
-    "resources": ["mod.js", "src/highlight.js", "src/tokenize.js"],
-    "matches": ["*://hsp.tv/*"]
-  }]
+  "content_scripts": [
+    {
+      "matches": ["*://hsp.tv/play/pforum.php", "*://hsp.tv/play/pforum.php?*"],
+      "js": ["content.js"],
+      "css": ["src/highlight.css", "mod.css"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["mod.js", "src/highlight.js", "src/tokenize.js"],
+      "matches": ["*://hsp.tv/*"]
+    }
+  ]
 }
