@@ -8,4 +8,9 @@
 /rollup.config.js
 /.prettier*
 /.gitattributes
+/AGENTS.md
+/GEMINI.md
+/CLAUDE.md
+/.agents/
+/.agent/
 /*.tgz
