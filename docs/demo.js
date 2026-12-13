@@ -16,6 +16,9 @@ end`
 };
 
 function render() {
+  for (const option of document.querySelectorAll("#features input")) {
+    preview.dataset[option.dataset.option] = String(option.checked);
+  }
   preview.textContent = editor.value;
   highlight(preview);
 }
@@ -26,6 +29,7 @@ function loadExample() {
 }
 
 editor.addEventListener("input", render);
+document.querySelector("#features").addEventListener("change", render);
 sample.addEventListener("change", loadExample);
 document.querySelector("#reset").addEventListener("click", loadExample);
 loadExample();

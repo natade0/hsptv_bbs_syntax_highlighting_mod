@@ -9,10 +9,10 @@
 .hsp-highlighted .hsp-module { color: #080; }
 .hsp-highlighted .hsp-variable { color: #71e; }
 
-.hsp-interactive { counter-reset: hsp-line; }
-.hsp-interactive .hsp-line { counter-increment: hsp-line; }
-.hsp-interactive .hsp-line:nth-child(even) { background: #f0f0f0; }
-.hsp-interactive .hsp-line::before {
+.hsp-numbered { counter-reset: hsp-line; }
+.hsp-numbered .hsp-line { counter-increment: hsp-line; }
+.hsp-numbered .hsp-line:nth-child(even) { background: #f0f0f0; }
+.hsp-numbered .hsp-line::before {
   content: counter(hsp-line);
   display: inline-block;
   min-width: 3ch;
@@ -23,6 +23,10 @@
   color: gray;
   user-select: none;
 }
-.hsp-interactive .hsp-match { background: yellow; }
-.hsp-interactive [role="link"] { cursor: pointer; text-decoration: underline; }
-.hsp-interactive [role="link"]:focus { outline: 2px solid currentColor; }
+.hsp-highlighted .hsp-match { background: yellow; }
+.hsp-highlighted [role="link"] { cursor: pointer; text-decoration: underline; }
+.hsp-highlighted [role="link"]:focus { outline: 2px solid currentColor; }
+.hsp-highlighted.hsp-copy-feedback { background: #bee; }
+.hsp-copy { display: block; margin: 0 1em .5em auto; cursor: pointer; }
+.hsp-copy:hover { background: #eee; }
+.hsp-copy:active { background: #ccc; }

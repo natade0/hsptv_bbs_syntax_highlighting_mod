@@ -32,6 +32,11 @@
         </div>
       </div>
       <p id="demo-help">色分け結果で <code>goto *ee</code> の <code>*ee</code> をクリックすると定義行へ移動します。定義をクリックすると、元の参照行に戻れます。</p>
+      <fieldset class="controls" id="features"><legend>表示と操作</legend>
+        <label><input type="checkbox" data-option="hspCopy" checked> コピー</label>
+        <label><input type="checkbox" data-option="hspLines" checked> 行番号</label>
+        <label><input type="checkbox" data-option="hspLabels" checked> ラベル移動</label>
+      </fieldset>
       <div class="workbench">
         <div class="pane editor">
           <label class="caption" for="source">HSP コード</label>
@@ -56,6 +61,8 @@ loop</textarea>
       <pre class="snippet"><code>&lt;script type="module" src="./lib/index.js"&gt;&lt;/script&gt;
 &lt;pre class="language-hsp"&gt;mes "Hello, HSP!"&lt;/pre&gt;</code></pre>
       <p>行番号、ラベル移動、同じ識別子の強調を使うには、デモと同じように <code>class="language-hsp hsp-interactive"</code> を指定します。ラベルは Tab キーで選び、Enter キーでも移動できます。</p>
+      <p>コピー、行番号、ラベル移動は個別にも指定できます。各属性を <code>true</code> で有効、<code>false</code> で無効にします。</p>
+      <pre class="snippet"><code>&lt;pre class="language-hsp" data-hsp-copy="true" data-hsp-lines="true" data-hsp-labels="false"&gt;mes "Hello"&lt;/pre&gt;</code></pre>
       <h3>好きなクラス名を使う</h3>
       <p><code>highlightAll()</code> にクラス名を渡します。後から追加したコードにも、追加後に同じ関数を呼んで適用できます。</p>
       <pre class="snippet"><code>&lt;pre class="sample"&gt;mes "こんにちは"&lt;/pre&gt;
