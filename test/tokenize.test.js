@@ -85,3 +85,11 @@ test("anonymous labels (*@, *@f, *@b) are classified as definitions and referenc
   assert.deepEqual(typesOf("*@f"), ["label-reference"]);
   assert.deepEqual(typesOf("*@b"), ["label-reference"]);
 });
+
+test("#const double modifier registers the constant name properly", () => {
+  const tokens = tokenize("#const double PI 3.14159\nmes PI");
+  const typesOf = (text) =>
+    tokens.filter((token) => token.text === text).map((token) => token.type);
+  assert.deepEqual(typesOf("double"), ["command"]);
+  assert.deepEqual(typesOf("PI"), ["command", "command"]);
+});

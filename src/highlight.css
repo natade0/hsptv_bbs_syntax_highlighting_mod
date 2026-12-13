@@ -52,6 +52,12 @@
 .hsp-theme-dark + .hsp-copy:active {
   background: #444c56;
 }
+.hsp-tooltip.hsp-theme-dark {
+  color: #e6edf3;
+  background: #252930;
+  border-color: #444c56;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
 
 /* OS のダークモード設定に連動する自動テーマ */
 @media (prefers-color-scheme: dark) {
@@ -84,6 +90,12 @@
   }
   .hsp-theme-auto + .hsp-copy:active {
     background: #444c56;
+  }
+  .hsp-tooltip.hsp-theme-auto {
+    color: #e6edf3;
+    background: #252930;
+    border-color: #444c56;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   }
 }
 
@@ -205,4 +217,24 @@
 }
 .hsp-copy:active {
   background: var(--hsp-copy-active);
+}
+
+/* 定数・マクロのホバーポップアップ */
+.hsp-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: min(42rem, calc(100vw - 16px));
+  padding: 0.35em 0.65em;
+  border: 1px solid #cbd3c7;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2328;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  font: 0.85rem/1.5 monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+}
+.hsp-tooltip[hidden] {
+  display: none;
 }

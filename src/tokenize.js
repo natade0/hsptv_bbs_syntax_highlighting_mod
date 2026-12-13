@@ -100,8 +100,11 @@ function isLabelStart(words, index, state) {
  * @returns {TokenType} 決定したトークン種別。
  */
 function classifyIdentifier(name, words, next, state, symbols) {
-  // `#define global ctype ...` のような宣言に続く修飾子
-  if (state.declaration && modifiers.has(name)) {
+  // `#define global ctype ...` や `#const double ...` のような宣言に続く修飾子
+  if (
+    state.declaration &&
+    (modifiers.has(name) || (state.declaration === "#const" && name === "double"))
+  ) {
     if (name === "ctype") state.macroFunction = true;
     return "command";
   }

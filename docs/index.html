@@ -41,15 +41,17 @@
           </div>
         </div>
         <p id="demo-help">
-          色分け結果で <code>goto *ee</code> の
-          <code>*ee</code>
-          をクリックすると定義行へ移動します。定義をクリックすると、元の参照行に戻れます。
+          色分け結果でラベル（<code>*ee</code> や <code>*@f</code> / <code>*@b</code>）や
+          <code>#deffunc</code>・<code>#define</code>・<code>#const</code>
+          の参照をクリックすると定義行へ移動し、定義をクリックすると元に戻れます。定数やマクロにマウスを載せて待つと定義内容がポップアップ表示されます。
         </p>
         <fieldset class="controls" id="features">
           <legend>表示と操作</legend>
           <label><input type="checkbox" data-option="hspCopy" checked /> コピー</label>
           <label><input type="checkbox" data-option="hspLines" checked /> 行番号</label>
-          <label><input type="checkbox" data-option="hspLabels" checked /> ラベル移動</label>
+          <label
+            ><input type="checkbox" data-option="hspLabels" checked /> 定義ジャンプ・定数表示</label
+          >
           <label>
             テーマ
             <select id="theme">
@@ -200,7 +202,11 @@ highlightAll("language-hsp", document, { theme: "auto" });</code></pre>
                 <td><code>data-hsp-labels</code></td>
                 <td><code>true</code> / <code>false</code></td>
                 <td><code>hsp-interactive</code> に連動</td>
-                <td>ラベル参照と定義のクリック／Enter 往復ジャンプを有効にする</td>
+                <td>
+                  ラベル（<code>*label</code>・<code>*@f</code>/<code>*@b</code>）および
+                  <code>#deffunc</code>・<code>#define</code>・<code>#const</code>
+                  の往復ジャンプと、定数・マクロのホバーポップアップを有効にする
+                </td>
               </tr>
               <tr>
                 <td><code>data-hsp-shared-symbols</code></td>

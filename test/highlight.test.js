@@ -86,7 +86,10 @@ function createMockPre(source, dataset = {}) {
     }
   }
 
+  const body = new MockElement();
   const doc = {
+    body,
+    documentElement: { clientWidth: 1024 },
     createDocumentFragment: () => new MockElement(),
     createElement: () => new MockElement(),
   };
@@ -97,9 +100,10 @@ function createMockPre(source, dataset = {}) {
   pre.rendered = null;
   pre.replaceChildren = (fragment) => {
     pre.rendered = fragment;
+    fragment.parent = pre;
   };
   pre.after = () => {};
-  return { pre, MockElement };
+  return { pre, doc, MockElement };
 }
 
 test("highlight applies light, dark, and auto theme classes via dataset or options", () => {
@@ -174,6 +178,57 @@ test("anonymous labels (*@f / *@b) jump smoothly to nearest *@ and back", () => 
     // *@b は直前の 1 つ目の *@ へ移動する
     backRef.dispatch("click");
     assert.equal(firstDef.focused, true);
+  } finally {
+    globalThis.HTMLElement = prevHTMLElement;
+    globalThis.KeyboardEvent = prevKeyboardEvent;
+  }
+});
+
+test("#deffunc / #define / #const jump to definitions and #define/#const expose tooltip values", () => {
+  const source = [
+    "#define LIMIT\t\t5 ; 上限",
+    "#const double PI 3.14",
+    "#deffunc greet int n",
+    "    mes n",
+    "    return",
+    "greet LIMIT",
+    "mes PI",
+  ].join("\n");
+  const { pre, MockElement } = createMockPre(source);
+  pre.classList.add("hsp-interactive");
+
+  const prevHTMLElement = globalThis.HTMLElement;
+  const prevKeyboardEvent = globalThis.KeyboardEvent;
+  globalThis.HTMLElement = MockElement;
+  globalThis.KeyboardEvent = class MockKeyboardEvent {};
+  try {
+    highlight(pre);
+    const commands = pre.rendered.querySelectorAll(".hsp-command");
+    const byText = (name) => commands.filter((el) => el.textContent === name);
+
+    const [greetDef, greetCall] = byText("greet");
+    const [limitDef, limitRef] = byText("LIMIT");
+    const [piDef, piRef] = byText("PI");
+
+    // #deffunc 呼び出しは定義へジャンプでき、ツールチップは付かない
+    assert.equal(greetCall.attributes.role, "link");
+    assert.equal(greetCall.dataset.hspTooltip, undefined);
+    greetCall.dispatch("click");
+    assert.equal(greetDef.focused, true);
+    greetDef.dispatch("click");
+    assert.equal(greetCall.focused, true);
+
+    // #define / #const 参照は定義へジャンプでき、コメントを除いた定義値ツールチップを持つ
+    assert.equal(limitDef.dataset.hspTooltip, undefined);
+    assert.equal(limitRef.dataset.hspTooltip, "5");
+    assert.equal(limitRef.attributes.role, "link");
+    limitRef.dispatch("click");
+    assert.equal(limitDef.focused, true);
+
+    assert.equal(piDef.dataset.hspTooltip, undefined);
+    assert.equal(piRef.dataset.hspTooltip, "3.14");
+    piRef.dispatch("click");
+    assert.equal(piDef.focused, true);
   } finally {
     globalThis.HTMLElement = prevHTMLElement;
     globalThis.KeyboardEvent = prevKeyboardEvent;

@@ -7,7 +7,21 @@ import { tokenize } from "./tokenize.js";
 
 /** @type {WeakMap<HTMLPreElement, HTMLButtonElement>} */
 const copyButtons = new WeakMap();
+/** @type {WeakMap<Document, HTMLDivElement>} */
+const tooltipElements = new WeakMap();
 const COPY_FEEDBACK_MS = 1500;
+const TOOLTIP_DELAY_MS = 350;
+const DEFINITION_DIRECTIVES = new Set([
+  "#deffunc",
+  "#defcfunc",
+  "#modfunc",
+  "#modcfunc",
+  "#func",
+  "#cfunc",
+  "#define",
+  "#const",
+]);
+const DEFINITION_MODIFIERS = new Set(["global", "local", "ctype"]);
 const SYMBOL_SELECTOR = [
   ".hsp-command",
   ".hsp-function",
@@ -94,15 +108,90 @@ function updateCopyButton(pre, enabled) {
 }
 
 /**
- * 識別子のホバー強調と、ラベル参照から定義への往復操作を設定する。
- * @param {DocumentFragment} fragment 色分け済みの行を含む断片。
- * @param {boolean} labels ラベルへの移動を有効にするかどうか。
+ * 文書ごとに共有する定数・マクロ用ツールチップ要素を取得または生成する。
+ * @param {Document} doc 対象文書。
+ * @returns {HTMLDivElement} ツールチップ要素。
  */
-function enableNavigation(fragment, labels) {
+function getTooltipElement(doc) {
+  let tooltip = tooltipElements.get(doc);
+  if (!tooltip) {
+    tooltip = doc.createElement("div");
+    tooltip.className = "hsp-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    tooltip.hidden = true;
+    (doc.body ?? doc.documentElement).append(tooltip);
+    if (typeof doc.addEventListener === "function") {
+      doc.addEventListener("scroll", () => hideTooltip(doc), { capture: true, passive: true });
+    }
+    tooltipElements.set(doc, tooltip);
+  }
+  return tooltip;
+}
+
+/**
+ * ツールチップをコードブロックのテーマに合わせ、対象要素の上または下へ配置して表示する。
+ * @param {HTMLElement} target ホバー対象のトークン要素。
+ * @param {string} text 表示する定義テキスト。
+ */
+function showTooltip(target, text) {
+  const doc = target.ownerDocument;
+  const tooltip = getTooltipElement(doc);
+  const pre = target.closest("pre");
+  tooltip.classList.toggle("hsp-theme-dark", Boolean(pre?.classList.contains("hsp-theme-dark")));
+  tooltip.classList.toggle("hsp-theme-auto", Boolean(pre?.classList.contains("hsp-theme-auto")));
+  tooltip.textContent = text;
+  tooltip.hidden = false;
+
+  if (typeof target.getBoundingClientRect !== "function") return;
+  const rect = target.getBoundingClientRect();
+  const tipRect = tooltip.getBoundingClientRect();
+  const margin = 8;
+  const viewportWidth = doc.documentElement?.clientWidth ?? 0;
+  const left = Math.max(
+    margin,
+    Math.min(rect.left, Math.max(margin, viewportWidth - tipRect.width - margin)),
+  );
+  const aboveTop = rect.top - tipRect.height - margin;
+  const top = aboveTop >= margin ? aboveTop : rect.bottom + margin;
+  tooltip.style.left = `${Math.round(left)}px`;
+  tooltip.style.top = `${Math.round(top)}px`;
+}
+
+/**
+ * 表示中のツールチップを非表示にする。
+ * @param {Document} doc 対象文書。
+ */
+function hideTooltip(doc) {
+  const tooltip = tooltipElements.get(doc);
+  if (tooltip) tooltip.hidden = true;
+}
+
+/**
+ * `#define` / `#const` の値テキストをツールチップ表示用に整形する。
+ * @param {string[]} parts 識別子以降に収集した字句テキスト配列。
+ * @returns {string} 余分な空白や継続行記号を整えた定義テキスト。
+ */
+function formatMacroDefinition(parts) {
+  return parts
+    .join("")
+    .replace(/\\[ \t]*\r?\n[ \t]*/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+/**
+ * 識別子のホバー強調、ラベルおよび定義元への往復ジャンプ、定数ポップアップを設定する。
+ * @param {DocumentFragment} fragment 色分け済みの行を含む断片。
+ * @param {boolean} labels ラベル・定義元への移動と定数ポップアップを有効にするかどうか。
+ * @param {{ symbolDefinitions: Map<string, HTMLElement>, macroTooltips: Map<string, string> }} metadata 構文解析時に収集した定義情報。
+ */
+function enableNavigation(fragment, labels, metadata) {
   /** @type {Map<string, HTMLElement[]>} */
   const occurrences = new Map();
   /** @type {Map<string, HTMLElement>} */
-  const definitions = new Map();
+  const labelDefinitions = new Map();
   /** @type {Map<HTMLElement, HTMLElement>} */
   const destinations = new Map();
 
@@ -114,7 +203,7 @@ function enableNavigation(fragment, labels) {
     const list = occurrences.get(name);
     if (list) list.push(span);
     else occurrences.set(name, [span]);
-    if (span.classList.contains("hsp-label-definition")) definitions.set(name, span);
+    if (span.classList.contains("hsp-label-definition")) labelDefinitions.set(name, span);
   }
 
   /** @param {MouseEvent} event 同名の識別子を強調または解除するマウスイベント。 */
@@ -141,7 +230,26 @@ function enableNavigation(fragment, labels) {
     }
   }
 
-  /** @param {MouseEvent | KeyboardEvent} event ラベルの移動を開始する操作。 */
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let tooltipTimer;
+
+  /** @param {MouseEvent} event 定数・マクロのポップアップ表示を予約するイベント。 */
+  function scheduleTooltip(event) {
+    if (!(event.currentTarget instanceof HTMLElement)) return;
+    const target = event.currentTarget;
+    const text = target.dataset.hspTooltip;
+    if (!text) return;
+    clearTimeout(tooltipTimer);
+    tooltipTimer = setTimeout(() => showTooltip(target, text), TOOLTIP_DELAY_MS);
+  }
+
+  /** @param {Event} event 予約中または表示中のポップアップをキャンセルするイベント。 */
+  function cancelTooltip(event) {
+    clearTimeout(tooltipTimer);
+    if (event.currentTarget instanceof HTMLElement) hideTooltip(event.currentTarget.ownerDocument);
+  }
+
+  /** @param {MouseEvent | KeyboardEvent} event 定義元への移動を開始する操作。 */
   function jump(event) {
     if (event instanceof KeyboardEvent && event.key !== "Enter") return;
     if (!(event.currentTarget instanceof HTMLElement)) return;
@@ -149,6 +257,8 @@ function enableNavigation(fragment, labels) {
     const to = destinations.get(from);
     if (!to) return;
     event.preventDefault();
+    clearTimeout(tooltipTimer);
+    hideTooltip(from.ownerDocument);
     // 移動先から元の位置へ戻れるよう、逆方向のリンクを登録する
     connect(to, from);
     to.focus({ preventScroll: true });
@@ -175,9 +285,9 @@ function enableNavigation(fragment, labels) {
   }
 
   /**
-   * 移動元ラベルに操作イベントと移動先を紐づける（同一リスナーの再登録は DOM 仕様上重複しない）。
-   * @param {HTMLElement} from 移動元のラベル。
-   * @param {HTMLElement} to 操作時にフォーカスするラベル。
+   * 移動元要素に操作イベントと移動先を紐づける（同一リスナーの再登録は DOM 仕様上重複しない）。
+   * @param {HTMLElement} from 移動元の要素。
+   * @param {HTMLElement} to 操作時にフォーカスする要素。
    */
   function connect(from, to) {
     destinations.set(from, to);
@@ -188,6 +298,8 @@ function enableNavigation(fragment, labels) {
   }
 
   if (!labels) return;
+
+  // ラベル参照（通常の *label および *@f / *@b）の移動先を接続する
   const allLabels = /** @type {NodeListOf<HTMLElement>} */ (
     fragment.querySelectorAll(".hsp-label-definition, .hsp-label-reference")
   );
@@ -212,17 +324,32 @@ function enableNavigation(fragment, labels) {
     } else if (name === "*@f" || name === "*@forward") {
       pendingForward.push(label);
     } else {
-      const definition = definitions.get(name);
+      const definition = labelDefinitions.get(name);
       if (definition) connect(label, definition);
+    }
+  }
+
+  // #deffunc / #define / #const 等で定義された識別子の参照元へジャンプとツールチップを接続する
+  for (const [name, definition] of metadata.symbolDefinitions) {
+    const tooltipText = metadata.macroTooltips.get(name);
+    for (const span of occurrences.get(name) ?? []) {
+      if (span === definition) continue;
+      connect(span, definition);
+      if (tooltipText) {
+        span.dataset.hspTooltip = tooltipText;
+        span.addEventListener("mouseenter", scheduleTooltip);
+        span.addEventListener("mouseleave", cancelTooltip);
+        span.addEventListener("click", cancelTooltip);
+      }
     }
   }
 }
 
 /**
- * ソースコードを字句解析し、改行・空行を保持した行単位の DocumentFragment を組み立てる。
+ * ソースコードを字句解析し、改行・空行を保持した行単位の DocumentFragment と定義情報を組み立てる。
  * @param {Document} doc ノード生成に使う文書。
  * @param {string} source 色分け対象の HSP ソースコード。
- * @returns {DocumentFragment} 行ごとの span を含む断片。
+ * @returns {{ fragment: DocumentFragment, symbolDefinitions: Map<string, HTMLElement>, macroTooltips: Map<string, string> }} 行断片と定義メタデータ。
  */
 function buildHighlightedFragment(doc, source) {
   const fragment = doc.createDocumentFragment();
@@ -233,7 +360,29 @@ function buildHighlightedFragment(doc, source) {
   code.append(line);
   fragment.append(code);
 
+  /** @type {Map<string, HTMLElement>} */
+  const symbolDefinitions = new Map();
+  /** @type {Map<string, string>} */
+  const macroTooltips = new Map();
+  let pendingDirective = "";
+  let capturingMacro = "";
+  /** @type {string[]} */
+  let macroParts = [];
+  let previousNonWhitespace = "";
+
+  const flushMacro = () => {
+    if (!capturingMacro) return;
+    const formatted = formatMacroDefinition(macroParts);
+    if (formatted) macroTooltips.set(capturingMacro, formatted);
+    capturingMacro = "";
+    macroParts = [];
+  };
+
   for (const { type, text } of tokenize(source)) {
+    const lower = text.toLowerCase();
+    /** @type {HTMLElement | null} */
+    let createdSpan = null;
+
     // 複数行コメント・複数行文字列の途中にある改行も分割して行番号と整合させる
     for (const part of text.split(/(\r\n|\r|\n)/)) {
       if (!part) continue;
@@ -248,10 +397,45 @@ function buildHighlightedFragment(doc, source) {
         span.className = `hsp-${type}`;
         span.textContent = part;
         line.append(span);
+        if (!createdSpan) createdSpan = span;
       }
     }
+
+    // 定義元ジャンプおよび #define / #const ポップアップ用のメタデータを収集する
+    if (/^[\r\n]/.test(text)) {
+      if (capturingMacro) {
+        if (previousNonWhitespace === "\\") macroParts.push(text);
+        else flushMacro();
+      }
+      pendingDirective = "";
+      previousNonWhitespace = "";
+      continue;
+    }
+
+    if (capturingMacro) {
+      if (type !== "comment") macroParts.push(text);
+    } else if (type === "directive") {
+      pendingDirective = DEFINITION_DIRECTIVES.has(lower) ? lower : "";
+    } else if (pendingDirective && createdSpan) {
+      const isModifier =
+        DEFINITION_MODIFIERS.has(lower) || (pendingDirective === "#const" && lower === "double");
+      if (!isModifier && (type === "command" || type === "function" || type === "variable")) {
+        if (!symbolDefinitions.has(lower)) symbolDefinitions.set(lower, createdSpan);
+        if (pendingDirective === "#define" || pendingDirective === "#const") {
+          capturingMacro = lower;
+          macroParts = [];
+        }
+        pendingDirective = "";
+      }
+    } else if (text === ":" || text === "{" || text === "}") {
+      pendingDirective = "";
+    }
+
+    if (type !== "comment" && /\S/.test(text)) previousNonWhitespace = lower;
   }
-  return fragment;
+  flushMacro();
+
+  return { fragment, symbolDefinitions, macroTooltips };
 }
 
 /**
@@ -284,7 +468,10 @@ function resolveTheme(pre, options) {
  * @returns {void}
  */
 export function highlight(pre, options) {
-  const fragment = buildHighlightedFragment(pre.ownerDocument, pre.textContent ?? "");
+  const { fragment, symbolDefinitions, macroTooltips } = buildHighlightedFragment(
+    pre.ownerDocument,
+    pre.textContent ?? "",
+  );
   const interactive = pre.classList.contains("hsp-interactive");
   const labels = isFeatureEnabled(pre, "hspLabels", interactive);
   const theme = resolveTheme(pre, options);
@@ -292,7 +479,9 @@ export function highlight(pre, options) {
   pre.classList.toggle("hsp-numbered", isFeatureEnabled(pre, "hspLines", interactive));
   pre.classList.toggle("hsp-theme-dark", theme === "dark");
   pre.classList.toggle("hsp-theme-auto", theme === "auto");
-  if (interactive || labels) enableNavigation(fragment, labels);
+  if (interactive || labels) {
+    enableNavigation(fragment, labels, { symbolDefinitions, macroTooltips });
+  }
   updateCopyButton(pre, isFeatureEnabled(pre, "hspCopy", false));
 
   pre.replaceChildren(fragment);
