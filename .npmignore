@@ -1,5 +1,6 @@
 # package.json の files で配布する JS を指定する。ビルド成果物は除外しない。
 /src/
+/script/
 /docs/
 /extension/
 /test/

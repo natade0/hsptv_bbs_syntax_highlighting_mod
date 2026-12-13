@@ -4,6 +4,8 @@ HTML の `<pre>` に書いた HSP (Hot Soup Processor) のコードを色分け�
 
 ## ビルド
 
+Windows では Node.js と npm をインストールしてから、`script\build.bat` をダブルクリックするか、リポジトリ直下で `npm run build:windows` を実行してください。初回はバッチが開発依存をインストールしてからビルドします。
+
 リポジトリ直下で `npm ci`、`npm run build` を順に実行すると、Rollup が CSS を含む圧縮済み ES モジュールを `dist/` と `docs/dist/` に生成します。npm パッケージ名は `hsptv-bbs-syntax-highlight` です。
 
 ## HTML で使う
@@ -39,7 +41,7 @@ npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-synt
 
 ## 掲示板 MOD をビルドする
 
-Windows で対象ブラウザーのバッチを実行してください。Windows PowerShell のみでビルドできます。
+Windows では、リポジトリ直下で Chrome 用は `npm run build:chrome`、Firefox 用は `npm run build:firefox` を実行してください。下記のバッチを直接実行する場合は Windows PowerShell のみでビルドできます。
 
 | ブラウザー | バッチ                               | 出力                                   |
 | ---------- | ------------------------------------ | -------------------------------------- |
