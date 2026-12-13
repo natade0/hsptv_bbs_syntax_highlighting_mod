@@ -1,0 +1,27 @@
+{
+  "compileOnSave": false, // 保存時にコンパイルしない
+  // コンパイル・型チェックオプション
+  "compilerOptions": {
+    "newLine": "lf", // 改行コードを LF に統一する
+    "module": "ES2022", // ES モジュール形式
+    "target": "ES2022", // 対象とする ECMAScript のバージョン
+    "lib": ["ES2022", "DOM", "DOM.Iterable"], // ブラウザー DOM と ES2022 の標準型定義を使用
+    "moduleResolution": "Bundler", // Rollup などのバンドラー向けモジュール解決
+    "checkJs": true, // JavaScript ファイルの JSDoc による型チェックを有効化
+    "noImplicitAny": true, // 暗黙的な any をエラーにする
+    "noEmit": true, // 出力ファイルを生成しない
+    "types": [] // 不要なグローバル型定義（@types 等）の自動読み込みを抑止
+  },
+  "include": [
+    // JSDoc 補完・型チェックの対象
+    "src/**/*.js",
+    "src/**/*.d.ts"
+  ],
+  "exclude": [
+    // 除外ファイル・ディレクトリ
+    "node_modules",
+    "dist",
+    "docs",
+    "extension"
+  ]
+}

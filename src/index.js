@@ -25,7 +25,10 @@ export function highlight(pre) {
  * @returns {void}
  */
 export function highlightAll(className = "language-hsp", doc = document) {
-  for (const pre of doc.querySelectorAll(`pre.${CSS.escape(className)}`)) highlight(pre);
+  const elements = /** @type {NodeListOf<HTMLPreElement>} */ (
+    doc.querySelectorAll(`pre.${CSS.escape(className)}`)
+  );
+  for (const pre of elements) highlight(pre);
 }
 
 // ブラウザー環境ではモジュール読み込み時に既定クラス（language-hsp）を自動で色分けする

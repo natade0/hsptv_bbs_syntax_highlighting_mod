@@ -6,6 +6,7 @@
 /test/
 /node_modules/
 /rollup.config.js
+/jsconfig.json
 /.prettier*
 /.gitattributes
 /AGENTS.md

@@ -1,3 +1,9 @@
+/**
+ * @typedef {"comment" | "string" | "directive" | "module" | "number" | "label-definition" | "label-reference" | "command" | "function" | "variable" | "plain"} TokenType
+ * @typedef {{ type: TokenType, text: string }} Token
+ * @typedef {{ statementStart: boolean, firstArgument: boolean, previous: string, declaration: string, macroFunction: boolean }} TokenizerState
+ */
+
 // 予約語・宣言命令・演算子・修飾子の定義（すべて小文字で比較する）
 const commands = new Set(
   "if else repeat loop continue break return switch swend swbreak case goto gosub oncmd onexit onclick onkey onerror ctype global local int var str wstr sptr wptr double float pval comobj array".split(
@@ -65,14 +71,15 @@ function followsAssignment(words, index) {
     index = nextIndex(words, index);
   }
 
-  return assignmentPattern.test(words[index]) || shorthandAssignmentOperators.has(words[index]);
+  const nextWord = words[index] ?? "";
+  return assignmentPattern.test(nextWord) || shorthandAssignmentOperators.has(nextWord);
 }
 
 /**
  * `*` が乗算演算子ではなくラベル（`*name`）の開始かどうかを文脈から判定する。
  * @param {string[]} words 字句配列。
  * @param {number} index `*` の位置。
- * @param {{ statementStart: boolean, firstArgument: boolean, previous: string }} state 解析状態。
+ * @param {TokenizerState} state 解析状態。
  * @returns {boolean} ラベルの開始であれば true。
  */
 function isLabelStart(words, index, state) {
@@ -88,9 +95,9 @@ function isLabelStart(words, index, state) {
  * @param {string} name 小文字化した識別子名。
  * @param {string[]} words 字句配列。
  * @param {number} next 直後の非空白字句の位置。
- * @param {{ statementStart: boolean, declaration: string, macroFunction: boolean }} state 解析状態。
- * @param {Map<string, string>} symbols これまでに解決した識別子の種別マップ。
- * @returns {string} 決定したトークン種別。
+ * @param {TokenizerState} state 解析状態。
+ * @param {Map<string, TokenType>} symbols これまでに解決した識別子の種別マップ。
+ * @returns {TokenType} 決定したトークン種別。
  */
 function classifyIdentifier(name, words, next, state, symbols) {
   // `#define global ctype ...` のような宣言に続く修飾子
@@ -101,6 +108,7 @@ function classifyIdentifier(name, words, next, state, symbols) {
 
   // `#define` / `#func` / `#cfunc` / `#const` / `dim` 等の直後に現れる宣言対象の識別子
   if (state.declaration && state.declaration !== "#parameters") {
+    /** @type {TokenType} */
     let type = "variable";
     if (state.declaration.endsWith("cfunc") || state.macroFunction) {
       type = "function";
@@ -139,12 +147,15 @@ function classifyIdentifier(name, words, next, state, symbols) {
 /**
  * 空白、コメント、改行を保持しながら HSP のソースコードを分類する。
  * @param {string} source 解析対象のソースコード。
- * @returns {{ type: string, text: string }[]} 入力順の字句。text を連結すると元のコードになる。
+ * @returns {Token[]} 入力順の字句。text を連結すると元のコードになる。
  */
 export function tokenize(source) {
   const words = source.match(lexeme) ?? [];
+  /** @type {Map<string, TokenType>} */
   const symbols = new Map();
+  /** @type {Token[]} */
   const tokens = [];
+  /** @type {TokenizerState} */
   const state = {
     statementStart: true,
     firstArgument: false,
@@ -157,6 +168,7 @@ export function tokenize(source) {
     let text = words[index];
     const name = text.toLowerCase();
     const next = nextIndex(words, index + 1);
+    /** @type {TokenType} */
     let type = "plain";
 
     if (/^(?:;|\/\/|\/\*)/.test(text)) {

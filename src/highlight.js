@@ -1,5 +1,6 @@
 import { tokenize } from "./tokenize.js";
 
+/** @type {WeakMap<HTMLPreElement, HTMLButtonElement>} */
 const copyButtons = new WeakMap();
 const COPY_FEEDBACK_MS = 1500;
 const SYMBOL_SELECTOR = [
@@ -40,6 +41,7 @@ function selectElementContents(element) {
   const range = doc.createRange();
   range.selectNodeContents(element);
   const selection = doc.getSelection();
+  if (!selection) return;
   selection.removeAllRanges();
   selection.addRange(range);
 }
@@ -64,10 +66,11 @@ function updateCopyButton(pre, enabled) {
   button.className = "hsp-copy";
   button.textContent = labels.idle;
 
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
   let resetTimer;
   button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(pre.textContent);
+      await navigator.clipboard.writeText(pre.textContent ?? "");
       button.textContent = labels.copied;
     } catch {
       selectElementContents(pre);
@@ -91,27 +94,36 @@ function updateCopyButton(pre, enabled) {
  * @param {boolean} labels ラベルへの移動を有効にするかどうか。
  */
 function enableNavigation(fragment, labels) {
+  /** @type {Map<string, HTMLElement[]>} */
   const occurrences = new Map();
+  /** @type {Map<string, HTMLElement>} */
   const definitions = new Map();
+  /** @type {Map<HTMLElement, HTMLElement>} */
   const destinations = new Map();
 
-  for (const span of fragment.querySelectorAll(SYMBOL_SELECTOR)) {
-    const name = span.textContent.toLowerCase();
-    if (!occurrences.has(name)) occurrences.set(name, []);
-    occurrences.get(name).push(span);
+  const symbols = /** @type {NodeListOf<HTMLElement>} */ (
+    fragment.querySelectorAll(SYMBOL_SELECTOR)
+  );
+  for (const span of symbols) {
+    const name = (span.textContent ?? "").toLowerCase();
+    const list = occurrences.get(name);
+    if (list) list.push(span);
+    else occurrences.set(name, [span]);
     if (span.classList.contains("hsp-label-definition")) definitions.set(name, span);
   }
 
   /** @param {MouseEvent} event 同名の識別子を強調または解除するマウスイベント。 */
   function mark(event) {
+    if (!(event.currentTarget instanceof HTMLElement)) return;
     const symbol = event.currentTarget;
     const name = symbol.dataset.hspSymbol;
+    if (!name) return;
     // `data-hsp-shared-symbols` が付いた pre 同士は、ページ内の別ブロックにも強調を共有する
     const group = symbol.closest("pre[data-hsp-shared-symbols]")
       ? symbol.ownerDocument.querySelectorAll(
           `pre[data-hsp-shared-symbols] [data-hsp-symbol="${CSS.escape(name)}"]`,
         )
-      : occurrences.get(name);
+      : (occurrences.get(name) ?? []);
     const active = event.type === "mouseenter";
     for (const span of group) span.classList.toggle("hsp-match", active);
   }
@@ -126,7 +138,8 @@ function enableNavigation(fragment, labels) {
 
   /** @param {MouseEvent | KeyboardEvent} event ラベルの移動を開始する操作。 */
   function jump(event) {
-    if (event.type === "keydown" && event.key !== "Enter") return;
+    if (event instanceof KeyboardEvent && event.key !== "Enter") return;
+    if (!(event.currentTarget instanceof HTMLElement)) return;
     const from = event.currentTarget;
     const to = destinations.get(from);
     if (!to) return;
@@ -151,8 +164,11 @@ function enableNavigation(fragment, labels) {
   }
 
   if (!labels) return;
-  for (const reference of fragment.querySelectorAll(".hsp-label-reference")) {
-    const definition = definitions.get(reference.textContent.toLowerCase());
+  const references = /** @type {NodeListOf<HTMLElement>} */ (
+    fragment.querySelectorAll(".hsp-label-reference")
+  );
+  for (const reference of references) {
+    const definition = definitions.get((reference.textContent ?? "").toLowerCase());
     if (definition) connect(reference, definition);
   }
 }
@@ -207,7 +223,7 @@ function isFeatureEnabled(pre, key, fallback) {
  * @returns {void}
  */
 export function highlight(pre) {
-  const fragment = buildHighlightedFragment(pre.ownerDocument, pre.textContent);
+  const fragment = buildHighlightedFragment(pre.ownerDocument, pre.textContent ?? "");
   const interactive = pre.classList.contains("hsp-interactive");
   const labels = isFeatureEnabled(pre, "hspLabels", interactive);
 
