@@ -186,9 +186,12 @@ function enableNavigation(fragment, labels) {
  */
 function buildHighlightedFragment(doc, source) {
   const fragment = doc.createDocumentFragment();
+  const code = doc.createElement("span");
+  code.className = "hsp-code";
   let line = doc.createElement("span");
   line.className = "hsp-line";
-  fragment.append(line);
+  code.append(line);
+  fragment.append(code);
 
   for (const { type, text } of tokenize(source)) {
     // 複数行コメント・複数行文字列の途中にある改行も分割して行番号と整合させる
@@ -197,7 +200,7 @@ function buildHighlightedFragment(doc, source) {
       if (/^[\r\n]/.test(part)) {
         line = doc.createElement("span");
         line.className = "hsp-line";
-        fragment.append(part, line);
+        code.append(part, line);
       } else if (type === "plain") {
         line.append(part);
       } else {

@@ -120,7 +120,17 @@
 .hsp-numbered {
   counter-reset: hsp-line;
 }
+.hsp-numbered .hsp-code {
+  display: inline-block;
+  min-width: 100%;
+  vertical-align: top;
+}
 .hsp-numbered .hsp-line {
+  display: inline-block;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding-right: 0.6em;
+  vertical-align: top;
   counter-increment: hsp-line;
 }
 .hsp-numbered .hsp-line:nth-child(even) {
@@ -153,6 +163,9 @@
 /* コピーボタンとコピー時のフィードバック */
 .hsp-highlighted.hsp-copy-feedback {
   background: var(--hsp-copy-feedback);
+}
+.hsp-highlighted.hsp-copy-feedback .hsp-line:nth-child(even) {
+  background: transparent;
 }
 .hsp-copy {
   display: block;
