@@ -22,7 +22,7 @@ loop</pre>
 
 `<pre class="language-hsp hsp-interactive">` と指定すると左側に行番号が付きます。`goto *ee` の `*ee` をクリックすると同じブロックの定義へ移動し、定義をクリックすると元の参照に戻ります。識別子にマウスを重ねると同じ名前も強調されます。
 
-npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@1.0.0/dist/hsptv-bbs-syntax-highlight.min.js` に変更して使えます。バンドラーを使う場合は `npm install hsptv-bbs-syntax-highlight` の後、エントリーポイントで `import "hsptv-bbs-syntax-highlight"` を実行します。
+npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@2.0.0/dist/hsptv-bbs-syntax-highlight.min.js` に変更して使えます。バンドラーを使う場合は `npm install hsptv-bbs-syntax-highlight` の後、エントリーポイントで `import "hsptv-bbs-syntax-highlight"` を実行します。
 
 任意のクラス名も指定できます。次の例は `<pre class="sample">` を対象にします。後から追加したコードにも、追加後に同じ関数を呼び出して適用できます。
 
