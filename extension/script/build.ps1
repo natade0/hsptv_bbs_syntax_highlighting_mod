@@ -3,8 +3,8 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -AssemblyName System.IO.Compression
 
-$root = Split-Path $PSScriptRoot -Parent
-$extension = Join-Path $root 'extension'
+$extension = Split-Path $PSScriptRoot -Parent
+$root = Split-Path $extension -Parent
 $manifest = Get-Content (Join-Path $extension 'manifest.json') -Encoding UTF8 -Raw | ConvertFrom-Json
 $suffix = 'zip'
 if ($Browser -eq 'firefox') {
@@ -17,7 +17,7 @@ if ($Browser -eq 'firefox') {
     $suffix = 'xpi'
 }
 
-$dist = [IO.Directory]::CreateDirectory((Join-Path $root 'dist')).FullName
+$dist = [IO.Directory]::CreateDirectory((Join-Path $extension 'dist')).FullName
 $output = Join-Path $dist "hsptv-bbs-$Browser.$suffix"
 $temporary = Join-Path $dist ([IO.Path]::GetRandomFileName())
 try {
@@ -30,7 +30,7 @@ try {
         foreach ($entry in $entries) {
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $extension $entry), $entry)
         }
-        foreach ($entry in 'lib/highlight.js', 'lib/highlight.css', 'lib/tokenize.js', 'LICENSE') {
+        foreach ($entry in 'src/highlight.js', 'src/highlight.css', 'src/tokenize.js', 'LICENSE') {
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root $entry), $entry)
         }
     } finally { $zip.Dispose() }

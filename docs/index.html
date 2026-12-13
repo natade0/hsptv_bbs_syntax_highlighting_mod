@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="HSP のコードを HTML 上で色分けする hsp-highlight の使い方と、編集できるデモ。">
-  <title>hsp-highlight | 使い方と動作デモ</title>
+  <meta name="description" content="HSP のコードを HTML 上で色分けする hsptv-bbs-syntax-highlight の使い方と、編集できるデモ。">
+  <title>hsptv-bbs-syntax-highlight | 使い方と動作デモ</title>
   <link rel="stylesheet" href="./site.css">
   <script type="module" src="./demo.js"></script>
 </head>
 <body>
   <header>
     <nav aria-label="メインナビゲーション">
-      <a class="brand" href="#top"><span aria-hidden="true">*</span> hsp-highlight</a>
+      <a class="brand" href="#top"><span aria-hidden="true">*</span> hsptv-bbs-syntax-highlight</a>
       <div><a href="#usage">使い方</a> <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod">GitHub ↗</a></div>
     </nav>
   </header>
   <main id="top">
-    <h1>hsp-highlight</h1>
+    <h1>hsptv-bbs-syntax-highlight</h1>
     <p class="intro">HTML に書いた HSP コードを色分けする、小さな ES モジュール。</p>
 
     <section aria-labelledby="demo-title">
@@ -57,8 +57,8 @@ loop</textarea>
     <section id="usage" aria-labelledby="usage-title">
       <h2 id="usage-title">自分のページで使う</h2>
       <h3>HTML に組み込む</h3>
-      <p>リポジトリの <code>lib/</code> を HTML と同じ階層にコピーし、モジュールを読み込みます。HTTP サーバーからページを開くと、<code>language-hsp</code> クラスの付いたすべての <code>pre</code> にテーマが適用されます。</p>
-      <pre class="snippet"><code>&lt;script type="module" src="./lib/index.js"&gt;&lt;/script&gt;
+      <p>リポジトリの <code>dist/</code> を HTML と同じ階層にコピーし、モジュールを読み込みます。HTTP サーバーからページを開くと、<code>language-hsp</code> クラスの付いたすべての <code>pre</code> にテーマが適用されます。</p>
+      <pre class="snippet"><code>&lt;script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"&gt;&lt;/script&gt;
 &lt;pre class="language-hsp"&gt;mes "Hello, HSP!"&lt;/pre&gt;</code></pre>
       <p>行番号、ラベル移動、同じ識別子の強調を使うには、デモと同じように <code>class="language-hsp hsp-interactive"</code> を指定します。ラベルは Tab キーで選び、Enter キーでも移動できます。</p>
       <p>コピー、行番号、ラベル移動は個別にも指定できます。各属性を <code>true</code> で有効、<code>false</code> で無効にします。</p>
@@ -67,17 +67,17 @@ loop</textarea>
       <p><code>highlightAll()</code> にクラス名を渡します。後から追加したコードにも、追加後に同じ関数を呼んで適用できます。</p>
       <pre class="snippet"><code>&lt;pre class="sample"&gt;mes "こんにちは"&lt;/pre&gt;
 &lt;script type="module"&gt;
-  import { highlightAll } from "./lib/index.js";
+  import { highlightAll } from "./dist/hsptv-bbs-syntax-highlight.min.js";
   highlightAll("sample");
 &lt;/script&gt;</code></pre>
       <h3>編集したコードを色分けする</h3>
       <p>テーマを読み込んだページでは、<code>highlight(pre)</code> でひとつの要素を更新できます。このデモも、入力のたびに同じ処理を呼び出しています。</p>
-      <pre class="snippet"><code>import { highlight } from "./lib/index.js";
+      <pre class="snippet"><code>import { highlight } from "./dist/hsptv-bbs-syntax-highlight.min.js";
 
 preview.textContent = source.value;
 highlight(preview);</code></pre>
     </section>
   </main>
-  <footer>hsp-highlight · MIT License <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod#readme">掲示板 MOD の使い方 ↗</a></footer>
+  <footer>hsptv-bbs-syntax-highlight · MIT License <a href="https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod#readme">掲示板 MOD の使い方 ↗</a></footer>
 </body>
 </html>

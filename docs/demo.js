@@ -1,4 +1,4 @@
-import { highlight } from "./lib/index.js";
+import { highlight } from "./dist/hsptv-bbs-syntax-highlight.min.js";
 
 const editor = document.querySelector("#source");
 const preview = document.querySelector("#preview");

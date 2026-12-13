@@ -1,13 +1,17 @@
-# hsp-highlight
+# hsptv-bbs-syntax-highlight
 
 HTML の `<pre>` に書いた HSP (Hot Soup Processor) のコードを色分けする ES モジュールです。ランタイム依存はありません。同じライブラリを使った HSPTV!掲示板用の非公式 MOD もこのリポジトリに含まれます。
+
+## ビルド
+
+リポジトリ直下で `npm ci`、`npm run build` を順に実行すると、Rollup が CSS を含む圧縮済み ES モジュールを `dist/` と `docs/dist/` に生成します。npm パッケージ名は `hsptv-bbs-syntax-highlight` です。
 
 ## HTML で使う
 
 次の HTML をリポジトリ直下に置き、HTTP サーバーから開くと、`language-hsp` クラスの付いたすべての `pre` に色が付きます。テーマの CSS もモジュールが読み込みます。
 
 ```html
-<script type="module" src="./lib/index.js"></script>
+<script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"></script>
 <pre class="language-hsp">repeat 3
     mes "こんにちは"
 loop</pre>
@@ -15,20 +19,20 @@ loop</pre>
 
 `<pre class="language-hsp hsp-interactive">` と指定すると左側に行番号が付きます。`goto *ee` の `*ee` をクリックすると同じブロックの定義へ移動し、定義をクリックすると元の参照に戻ります。識別子にマウスを重ねると同じ名前も強調されます。
 
-npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsp-highlight@1.0.0/lib/index.js` に変更して使えます。バンドラーを使う場合は `npm install hsp-highlight` の後、エントリーポイントで `import "hsp-highlight"` を実行します。
+npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@1.0.0/dist/hsptv-bbs-syntax-highlight.min.js` に変更して使えます。バンドラーを使う場合は `npm install hsptv-bbs-syntax-highlight` の後、エントリーポイントで `import "hsptv-bbs-syntax-highlight"` を実行します。
 
 任意のクラス名も指定できます。次の例は `<pre class="sample">` を対象にします。後から追加したコードにも、追加後に同じ関数を呼び出して適用できます。
 
 ```html
 <script type="module">
-  import { highlightAll } from "./lib/index.js";
+  import { highlightAll } from "./dist/hsptv-bbs-syntax-highlight.min.js";
   highlightAll("sample");
 </script>
 ```
 
 - `highlightAll(className = "language-hsp")` はクラス名を1つ受け取り、該当する `pre` にテーマと色分けを適用します。
-- `highlight(pre)` は指定した要素のテキストを色分けします。自動適用を使わずに組み込む場合は `hsp-highlight/highlight` から読み込み、`hsp-highlight/highlight.css` を別途読み込んでください。
-- `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。`hsp-highlight/tokenize` から DOM のない環境でも使えます。
+- `highlight(pre)` は指定した要素のテキストを色分けします。テーマも自動で適用します。
+- `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。パッケージの入口 から DOM のない環境でも使えます。
 
 コピー、行番号、ラベル移動は `pre` の属性 `data-hsp-copy`、`data-hsp-lines`、`data-hsp-labels` で個別に指定できます。値は `true` または `false` です。通常はすべてオフ、`hsp-interactive` を付けると行番号とラベル移動がオンになります。属性を動的に変更した後は `highlight(pre)` で反映してください。
 
@@ -38,8 +42,8 @@ Windows で対象ブラウザーのバッチを実行してください。Window
 
 | ブラウザー | バッチ | 出力 |
 | --- | --- | --- |
-| Chrome | `script\build-chrome.bat` | `dist\hsptv-bbs-chrome.zip` |
-| Firefox | `script\build-firefox.bat` | `dist\hsptv-bbs-firefox.xpi` |
+| Chrome | `extension\script\build-chrome.bat` | `extension\dist\hsptv-bbs-chrome.zip` |
+| Firefox | `extension\script\build-firefox.bat` | `extension\dist\hsptv-bbs-firefox.xpi` |
 
 Chrome では ZIP を展開し、`chrome://extensions` のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」から展開先を選びます。Firefox では `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選びます。生成する XPI は開発用の未署名版です。
 
@@ -47,11 +51,11 @@ MOD は `hsp.tv/play/pforum.php` の投稿本文内の `pre` に色分け、行�
 
 投稿をまたいで同じ識別子を強調できます。コピーボタンはコードの下にあり、ブラウザーの言語に合わせて日本語または英語で結果を表示します。
 
-ユーザースクリプトとして使う場合は、リポジトリ直下で `node script/build-userscript.js` を実行し、生成した `dist/hsptv-bbs.user.js` を Tampermonkey などに登録してください。
+ユーザースクリプトとして使う場合は、リポジトリ直下で `node extension/script/build-userscript.js` を実行し、生成した `extension/dist/hsptv-bbs.user.js` を Tampermonkey などに登録してください。
 
 ## npm 配布物の確認
 
-リポジトリ直下で `npm pack --dry-run` を実行すると、公開対象のファイルを確認できます。ライブラリのコードとテーマは `lib/`、掲示板固有のコードと Manifest V3 の設定は `extension/` にあります。
+リポジトリ直下で `npm pack --dry-run` を実行すると、公開対象のファイルを確認できます。ライブラリのコードとテーマは `src/`、掲示板固有のコードと Manifest V3 の設定は `extension/` にあります。
 
 ## 使い方と動作デモ（GitHub Pages）
 
@@ -59,4 +63,4 @@ MOD は `hsp.tv/play/pforum.php` の投稿本文内の `pre` に色分け、行�
 
 公開元は GitHub の Settings → Pages → Deploy from a branch で `master` と `/docs` を選択します。[GitHub Pages の公開元の設定](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-デモは公開フォルダ内のライブラリを読み込みます。`lib/` を更新したときは、リポジトリ直下で `Copy-Item lib/* docs/lib/ -Force`（PowerShell）を実行し、更新したファイルを一緒にコミットしてください。
+デモは公開フォルダ内のビルド済みファイルを読み込みます。

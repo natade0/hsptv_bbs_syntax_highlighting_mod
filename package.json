@@ -1,21 +1,33 @@
 {
-  "name": "hsp-highlight",
+  "name": "hsptv-bbs-syntax-highlight",
   "version": "1.0.0",
   "description": "Syntax highlighting for Hot Soup Processor code in HTML pre elements",
   "type": "module",
-  "main": "./lib/index.js",
+  "main": "./dist/hsptv-bbs-syntax-highlight.min.js",
   "exports": {
-    ".": "./lib/index.js",
-    "./highlight": "./lib/highlight.js",
-    "./highlight.css": "./lib/highlight.css",
-    "./tokenize": "./lib/tokenize.js"
+    ".": "./dist/hsptv-bbs-syntax-highlight.min.js"
   },
-  "files": ["lib"],
-  "author": "natade",
+  "files": [
+    "dist/hsptv-bbs-syntax-highlight.min.js"
+  ],
+  "author": "natade0 <natade3@gmail.com> (https://github.com/natade0)",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod.git"
   },
-  "keywords": ["hsp", "hot-soup-processor", "syntax-highlighting"]
+  "keywords": [
+    "hsp",
+    "hot-soup-processor",
+    "syntax-highlighting"
+  ],
+  "devDependencies": {
+    "@rollup/plugin-terser": "^1.1.0",
+    "rollup": "^4.71.0"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "prepack": "npm run build",
+    "test": "node --test test/tokenize.test.js"
+  }
 }

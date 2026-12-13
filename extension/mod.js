@@ -1,4 +1,4 @@
-import { highlight } from "./lib/highlight.js";
+import { highlight } from "../src/highlight.js";
 
 export function applyMod(doc) {
   for (const pre of doc.querySelectorAll(".main pre:not(.hsp-bbs-code)")) {

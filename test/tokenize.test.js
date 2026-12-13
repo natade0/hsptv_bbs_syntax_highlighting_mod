@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { tokenize } from "../lib/tokenize.js";
+import { tokenize } from "../src/tokenize.js";
 
 test("source survives tokenization, including incomplete snippets and HTML entities", () => {
   for (const source of ["", "{", "/", '{"unterminated', '*top\r\nmes "<>&amp;"', '/* open', "変数 = $ff"]) {
