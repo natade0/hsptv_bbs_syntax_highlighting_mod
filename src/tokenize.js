@@ -1,7 +1,7 @@
 /**
  * @typedef {"comment" | "string" | "directive" | "module" | "number" | "label-definition" | "label-reference" | "command" | "function" | "variable" | "plain"} TokenType
  * @typedef {{ type: TokenType, text: string }} Token
- * @typedef {{ statementStart: boolean, firstArgument: boolean, previous: string, declaration: string, macroFunction: boolean }} TokenizerState
+ * @typedef {{ statementStart: boolean, firstArgument: boolean, previous: string, declaration: string, macroFunction: boolean, inMacroDefinition: boolean }} TokenizerState
  */
 
 // 予約語・宣言命令・演算子・修飾子の定義（すべて小文字で比較する）
@@ -107,7 +107,7 @@ function classifyIdentifier(name, words, next, state, symbols) {
   }
 
   // `#define` / `#func` / `#cfunc` / `#const` / `dim` 等の直後に現れる宣言対象の識別子
-  if (state.declaration && state.declaration !== "#parameters") {
+  if (state.declaration) {
     /** @type {TokenType} */
     let type = "variable";
     if (state.declaration.endsWith("cfunc") || state.macroFunction) {
@@ -120,7 +120,7 @@ function classifyIdentifier(name, words, next, state, symbols) {
       type = "command";
     }
     symbols.set(name, type);
-    state.declaration = state.declaration === "#define" ? "#parameters" : "";
+    state.declaration = "";
     state.macroFunction = false;
     return type;
   }
@@ -162,6 +162,7 @@ export function tokenize(source) {
     previous: "",
     declaration: "",
     macroFunction: false,
+    inMacroDefinition: false,
   };
 
   for (let index = 0; index < words.length; index++) {
@@ -179,11 +180,12 @@ export function tokenize(source) {
       type = "directive";
       state.declaration = name;
       state.macroFunction = false;
+      state.inMacroDefinition = name === "#define";
     } else if (text.startsWith("@")) {
       type = "module";
     } else if (/^[\d$%]/.test(text)) {
-      // `#define` の仮引数（%1 等）は数値ではなく変数として扱う
-      type = name.startsWith("%") && state.declaration === "#parameters" ? "variable" : "number";
+      // `#define` 定義内（`:`・`{ }`・`\` 継続行を含む）の `%1` 等はマクロ引数（変数）として扱う
+      type = state.inMacroDefinition && /^%[1-9]\d*$/.test(name) ? "variable" : "number";
     } else if (isLabelStart(words, index, state)) {
       text += words[++index];
       type = state.statementStart ? "label-definition" : "label-reference";
@@ -195,6 +197,9 @@ export function tokenize(source) {
 
     // 改行やマルチステートメント区切り（:）・ブロック境界（{ }）で文の状態をリセットする
     if (/^[\r\n]/.test(text) || text === ":" || text === "{" || text === "}") {
+      const isLineBreak = /^[\r\n]/.test(text);
+      // `#define` は `\` 継続行なら改行をまたいで維持し、通常の改行で終了する
+      if (isLineBreak && state.previous !== "\\") state.inMacroDefinition = false;
       state.statementStart = true;
       state.firstArgument = false;
       state.declaration = "";

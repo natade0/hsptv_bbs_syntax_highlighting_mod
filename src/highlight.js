@@ -152,7 +152,26 @@ function enableNavigation(fragment, labels) {
     // 移動先から元の位置へ戻れるよう、逆方向のリンクを登録する
     connect(to, from);
     to.focus({ preventScroll: true });
-    to.scrollIntoView({ block: "center", inline: "nearest" });
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    to.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "center",
+      inline: "nearest",
+    });
+    const targetLine = to.closest(".hsp-line");
+    if (targetLine instanceof HTMLElement) {
+      targetLine.classList.remove("hsp-jump-target");
+      // 連続ジャンプ時にもハイライトアニメーションを再再生するためリフローを挟む
+      void targetLine.offsetWidth;
+      targetLine.classList.add("hsp-jump-target");
+      targetLine.addEventListener(
+        "animationend",
+        () => targetLine.classList.remove("hsp-jump-target"),
+        { once: true },
+      );
+    }
   }
 
   /**
@@ -169,12 +188,33 @@ function enableNavigation(fragment, labels) {
   }
 
   if (!labels) return;
-  const references = /** @type {NodeListOf<HTMLElement>} */ (
-    fragment.querySelectorAll(".hsp-label-reference")
+  const allLabels = /** @type {NodeListOf<HTMLElement>} */ (
+    fragment.querySelectorAll(".hsp-label-definition, .hsp-label-reference")
   );
-  for (const reference of references) {
-    const definition = definitions.get((reference.textContent ?? "").toLowerCase());
-    if (definition) connect(reference, definition);
+  /** @type {HTMLElement | undefined} */
+  let prevAnonymous;
+  /** @type {HTMLElement[]} */
+  const pendingForward = [];
+
+  for (const label of allLabels) {
+    const name = (label.textContent ?? "").toLowerCase();
+    if (label.classList.contains("hsp-label-definition")) {
+      if (name === "*@") {
+        // 直前までに現れた *@f / *@forward の移動先をこの *@ に確定する
+        for (const ref of pendingForward) connect(ref, label);
+        pendingForward.length = 0;
+        prevAnonymous = label;
+      }
+      continue;
+    }
+    if (name === "*@b" || name === "*@back") {
+      if (prevAnonymous) connect(label, prevAnonymous);
+    } else if (name === "*@f" || name === "*@forward") {
+      pendingForward.push(label);
+    } else {
+      const definition = definitions.get(name);
+      if (definition) connect(label, definition);
+    }
   }
 }
 

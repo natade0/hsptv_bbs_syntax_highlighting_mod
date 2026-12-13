@@ -60,3 +60,28 @@ test("statement-head shorthand assignments and module properties are recognized 
   assert.deepEqual(typesOf("@mod"), ["module"]);
   assert.deepEqual(typesOf("mes"), ["command"]);
 });
+
+test("macro parameters stay variables across colons, braces, and backslash continuations", () => {
+  const source = [
+    "#define SWAP(%1, %2) if(%2 >= 0) { %1 = %2 } : mes %1",
+    "#define MULTI(%1, %2) \\",
+    "    mes %1 : \\",
+    "    mes %2",
+    "bits = %1010",
+  ].join("\n");
+  const tokens = tokenize(source);
+  const typesOf = (text) =>
+    tokens.filter((token) => token.text === text).map((token) => token.type);
+  assert.deepEqual(typesOf("%1"), ["variable", "variable", "variable", "variable", "variable"]);
+  assert.deepEqual(typesOf("%2"), ["variable", "variable", "variable", "variable", "variable"]);
+  assert.deepEqual(typesOf("%1010"), ["number"]);
+});
+
+test("anonymous labels (*@, *@f, *@b) are classified as definitions and references", () => {
+  const tokens = tokenize("*@\n    goto *@f\n    goto *@b\n*@");
+  const typesOf = (text) =>
+    tokens.filter((token) => token.text === text).map((token) => token.type);
+  assert.deepEqual(typesOf("*@"), ["label-definition", "label-definition"]);
+  assert.deepEqual(typesOf("*@f"), ["label-reference"]);
+  assert.deepEqual(typesOf("*@b"), ["label-reference"]);
+});
