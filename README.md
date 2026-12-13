@@ -1,71 +1,100 @@
 # hsptv-bbs-syntax-highlight
 
-HTML の `<pre>` に書いた HSP (Hot Soup Processor) のコードを色分けする ES モジュールです。ランタイム依存はありません。同じライブラリを使った HSPTV!掲示板用の非公式 MOD もこのリポジトリに含まれます。
+HTML の `<pre>` に書いた HSP (Hot Soup Processor) コードを色分けする、ランタイム依存なしの ES モジュールです。同じライブラリを使った HSPTV! 掲示板向けの非公式 MOD（ブラウザ拡張機能・ユーザースクリプト）もこのリポジトリに含まれます。
 
-## ビルド
+- **動作デモ・詳しい使い方**: https://natade0.github.io/hsptv_bbs_syntax_highlighting_mod/
+- **npm**: https://www.npmjs.com/package/hsptv-bbs-syntax-highlight
+- **GitHub**: https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod
 
-Windows では Node.js と npm をインストールしてから、`script\build.bat` をダブルクリックするか、リポジトリ直下で `npm run build:windows` を実行してください。初回はバッチが開発依存をインストールしてからビルドします。
+## 特徴
 
-リポジトリ直下で `npm ci`、`npm run build` を順に実行すると、Rollup が CSS を含む圧縮済み ES モジュールを `dist/` と `docs/dist/` に生成します。npm パッケージ名は `hsptv-bbs-syntax-highlight` です。
+- **ゼロ依存・CSS 同梱**: モジュールを読み込むだけでテーマ CSS が自動適用されます
+- **テーマ切り替え**: ライト・ダーク・OS 連動（`auto`）に対応し、CSS 変数（`--hsp-*`）で配色変更も可能です
+- **インタラクティブ表示**: 行番号・コピーボタン（日英対応）・ラベル往復ジャンプ・識別子ホバー強調を属性で個別に ON/OFF できます
+- **字句解析 API 同梱**: DOM のない環境（Node.js 等）でも `tokenize()` 単体で利用できます
 
-## HTML で使う
+## クイックスタート
 
-次の HTML をリポジトリ直下に置き、HTTP サーバーから開くと、`language-hsp` クラスの付いたすべての `pre` に色が付きます。テーマの CSS もモジュールが読み込みます。
+### HTML から使う（CDN）
+
+`language-hsp` クラスを付けた `<pre>` が自動で色分けされます。
 
 ```html
-<script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"></script>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@2.0.0/dist/hsptv-bbs-syntax-highlight.min.js"
+></script>
+
 <pre class="language-hsp">
 repeat 3
     mes "こんにちは"
 loop</pre>
 ```
 
-`<pre class="language-hsp hsp-interactive">` と指定すると左側に行番号が付きます。`goto *ee` の `*ee` をクリックすると同じブロックの定義へ移動し、定義をクリックすると元の参照に戻ります。識別子にマウスを重ねると同じ名前も強調されます。
+### npm で使う
 
-npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@2.0.0/dist/hsptv-bbs-syntax-highlight.min.js` に変更して使えます。バンドラーを使う場合は `npm install hsptv-bbs-syntax-highlight` の後、エントリーポイントで `import "hsptv-bbs-syntax-highlight"` を実行します。
-
-任意のクラス名も指定できます。次の例は `<pre class="sample">` を対象にします。後から追加したコードにも、追加後に同じ関数を呼び出して適用できます。
-
-```html
-<script type="module">
-  import { highlightAll } from "./dist/hsptv-bbs-syntax-highlight.min.js";
-  highlightAll("sample");
-</script>
+```bash
+npm install hsptv-bbs-syntax-highlight
 ```
 
-- `highlightAll(className = "language-hsp", doc = document, options)` はクラス名を1つ受け取り、該当する `pre` にテーマと色分けを適用します。
-- `highlight(pre, options)` は指定した要素のテキストを色分けします。テーマも自動で適用します。
-- `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。パッケージの入口から DOM のない環境でも使えます。
+```js
+// 既定クラス（language-hsp）を自動で色分けする
+import "hsptv-bbs-syntax-highlight";
+```
 
-コピー、行番号、ラベル移動は `pre` の属性 `data-hsp-copy`、`data-hsp-lines`、`data-hsp-labels` で個別に指定できます。値は `true` または `false` です。通常はすべてオフ、`hsp-interactive` を付けると行番号とラベル移動がオンになります。また、複数の `pre` に `data-hsp-shared-symbols` 属性を付けると、ブロックをまたいで同じ識別子をホバー強調できます。
+```js
+// 任意の要素・クラス名・テーマを指定して実行する
+import { highlight, highlightAll, tokenize } from "hsptv-bbs-syntax-highlight";
 
-配色テーマは `data-hsp-theme` 属性で `light`（既定）、`dark`、`auto`（OS の `prefers-color-scheme` に連動）を指定できます。JavaScript から `highlight(pre, { theme: "dark" })` のように `options.theme` で指定することもできます。トークン色などは CSS カスタムプロパティ（`--hsp-*`）で上書き可能です。属性を動的に変更した後は `highlight(pre)` で反映してください。
+highlightAll("sample", document, { theme: "dark" });
+highlight(preElement, { theme: "auto" });
+const tokens = tokenize('mes "こんにちは"');
+```
 
-## 掲示板 MOD をビルドする
+## オプション・API の概要
 
-リポジトリ直下で対象ブラウザーのコマンドを実行してください。Node.js の標準モジュールのみでビルドします。
+`<pre>` にクラスや `data-hsp-*` 属性を付けることで表示を切り替えられます。属性を動的に変更した後は `highlight(pre)` で反映してください。
 
-| ブラウザー | コマンド                | 出力                                   |
-| ---------- | ----------------------- | -------------------------------------- |
-| Chrome     | `npm run build:chrome`  | `extension/dist/hsptv-bbs-chrome.zip`  |
-| Firefox    | `npm run build:firefox` | `extension/dist/hsptv-bbs-firefox.xpi` |
+| 指定                      | 値・既定値                        | 説明                                                 |
+| ------------------------- | --------------------------------- | ---------------------------------------------------- |
+| `class="hsp-interactive"` | クラス付与                        | 行番号・ラベル移動・識別子ホバー強調をまとめて有効化 |
+| `data-hsp-theme`          | `light`（既定） / `dark` / `auto` | ライト・ダーク・OS 連動テーマの切り替え              |
+| `data-hsp-copy`           | `true` / `false`（既定）          | コード直後にコピーボタンを表示                       |
+| `data-hsp-lines`          | `true` / `false`                  | 行番号表示を個別に指定                               |
+| `data-hsp-labels`         | `true` / `false`                  | ラベル参照 ⇔ 定義の往復ジャンプを個別に指定          |
+| `data-hsp-shared-symbols` | 論理属性                          | 複数コードブロック間で同じ識別子をホバー強調         |
 
-Chrome では ZIP を展開し、`chrome://extensions` のデベロッパーモードで「パッケージ化されていない拡張機能を読み込む」から展開先を選びます。Firefox では `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選びます。生成する XPI は開発用の未署名版です。
+- `highlight(pre, options)`: 指定した要素を色分け（`options.theme` は属性より優先）
+- `highlightAll(className = "language-hsp", doc = document, options)`: 該当するすべての `<pre>` を色分け
+- `tokenize(source)`: ソース文字列を `{ type, text }` の配列に分解（DOM 不要）
 
-MOD は `hsp.tv/play/pforum.php` の投稿本文内の `pre` に色分け、行番号、コピー操作を追加します。同じコードブロック内の識別子はマウスを重ねると強調されます。ラベル参照をクリックすると定義位置に移動し、定義をクリックすると元の参照に戻ります。
+詳しいコード例や動作の確認は [動作デモ・使い方ページ](https://natade0.github.io/hsptv_bbs_syntax_highlighting_mod/) を参照してください。
 
-投稿をまたいで同じ識別子を強調できます。コピーボタンはコードの下にあり、ブラウザーの言語に合わせて日本語または英語で結果を表示します。
+## HSPTV! 掲示板向け非公式 MOD
 
-ユーザースクリプトとして使う場合は、リポジトリ直下で `npm run build:userscript` を実行し、生成した `extension/dist/hsptv-bbs.user.js` を Tampermonkey などに登録してください。
+`hsp.tv/play/pforum.php` の投稿内 `<pre>` に、色分け・行番号・コピーボタン・ラベル移動・投稿をまたいだ識別子強調を追加します。
 
-## npm 配布物の確認
+リポジトリ直下で以下を実行してビルドできます（Node.js 標準モジュールのみで動作します）。
 
-リポジトリ直下で `npm pack --dry-run` を実行すると、公開対象のファイルを確認できます。ライブラリのコードとテーマは `src/`、掲示板固有のコードと Manifest V3 の設定は `extension/` にあります。
+| 対象                       | コマンド                   | 出力                                   |
+| -------------------------- | -------------------------- | -------------------------------------- |
+| Chrome 拡張機能            | `npm run build:chrome`     | `extension/dist/hsptv-bbs-chrome.zip`  |
+| Firefox 拡張機能（未署名） | `npm run build:firefox`    | `extension/dist/hsptv-bbs-firefox.xpi` |
+| ユーザースクリプト         | `npm run build:userscript` | `extension/dist/hsptv-bbs.user.js`     |
 
-## 使い方と動作デモ（GitHub Pages）
+- **Chrome**: ZIP を展開し、`chrome://extensions` のデベロッパーモードから「パッケージ化されていない拡張機能を読み込む」で読み込みます。
+- **Firefox**: `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選択します。
+- **ユーザースクリプト**: 生成された `hsptv-bbs.user.js` を Tampermonkey 等に登録します。
 
-`docs/` に、HSP コードを編集しながら色分けを確認できる日本語のガイドがあります。ローカルではリポジトリ直下で `python -m http.server 8000 --directory docs` を実行し、ブラウザーで `http://localhost:8000/` を開いてください。
+## 開発・ビルド
 
-公開元は GitHub の Settings → Pages → Deploy from a branch で `master` と `/docs` を選択します。[GitHub Pages の公開元の設定](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+```bash
+npm ci
+npm run build        # dist/ と docs/dist/ を生成（Windows は npm run build:windows も可）
+npm test             # ユニットテストを実行
+npm run format:check # Prettier によるフォーマットチェック
+```
 
-デモは公開フォルダ内のビルド済みファイルを読み込みます。
+## ライセンス
+
+MIT
