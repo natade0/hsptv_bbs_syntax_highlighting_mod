@@ -1,5 +1,6 @@
 /* カラー変数（既定: ライトモード） */
 .hsp-highlighted {
+  tab-size: 4;
   --hsp-number: #c00;
   --hsp-string: #080;
   --hsp-comment: #550;
@@ -118,6 +119,7 @@
 
 /* 行番号と偶数行の背景 */
 .hsp-numbered {
+  --hsp-gutter-width: calc(4ch + 1.2em);
   counter-reset: hsp-line;
 }
 .hsp-numbered .hsp-code {
@@ -126,10 +128,11 @@
   vertical-align: top;
 }
 .hsp-numbered .hsp-line {
+  position: relative;
   display: inline-block;
   min-width: 100%;
   box-sizing: border-box;
-  padding-right: 0.6em;
+  padding: 0 0.6em 0 calc(var(--hsp-gutter-width) + 1em);
   vertical-align: top;
   counter-increment: hsp-line;
 }
@@ -138,14 +141,20 @@
 }
 .hsp-numbered .hsp-line::before {
   content: counter(hsp-line);
-  display: inline-block;
-  min-width: 3ch;
-  margin-right: 1em;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--hsp-gutter-width);
+  box-sizing: border-box;
   padding: 0 0.6em;
   border-right: 1px solid var(--hsp-line-border);
   text-align: right;
   color: var(--hsp-line-number);
   user-select: none;
+}
+.hsp-numbered .hsp-line::after {
+  content: "\200b";
 }
 
 /* 識別子の強調とラベル移動リンク */

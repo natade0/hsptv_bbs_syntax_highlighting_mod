@@ -58,8 +58,16 @@
               <option value="auto">OS に合わせる</option>
             </select>
           </label>
+          <label>
+            表示
+            <select id="layout">
+              <option value="split">左右分割</option>
+              <option value="stack">上下分割</option>
+              <option value="preview">結果のみ</option>
+            </select>
+          </label>
         </fieldset>
-        <div class="workbench">
+        <div class="workbench" id="workbench">
           <div class="pane editor">
             <label class="caption" for="source">HSP コード</label>
             <textarea

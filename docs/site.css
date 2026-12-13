@@ -15,7 +15,7 @@ body {
 nav,
 main,
 footer {
-  width: min(1080px, 90%);
+  width: min(1320px, 94%);
   margin: auto;
 }
 header {
@@ -107,8 +107,17 @@ button:hover {
   border-radius: 10px;
   overflow: hidden;
 }
+.workbench[data-layout="stack"],
+.workbench[data-layout="preview"] {
+  grid-template-columns: 1fr;
+}
+.workbench[data-layout="preview"] .editor {
+  display: none;
+}
 .pane {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .editor {
   background: #192d27;
@@ -118,7 +127,7 @@ button:hover {
   background: white;
 }
 .result .hsp-copy {
-  margin: 0.5rem 1rem 0.5rem auto;
+  margin: 0.5rem 1rem 0.6rem auto;
 }
 .caption {
   display: block;
@@ -142,16 +151,29 @@ textarea,
 #preview {
   display: block;
   width: 100%;
-  height: 16rem;
-  padding: 1.1rem 1.25rem;
+  height: clamp(24rem, 62vh, 42rem);
+  padding: 0.9rem 1.25rem;
   margin: 0;
   overflow: auto;
 }
 textarea {
+  flex: 1;
   resize: none;
   border: 0;
   background: transparent;
   color: inherit;
+}
+#preview.hsp-numbered {
+  padding: 0.75rem 0;
+}
+.workbench[data-layout="stack"] textarea {
+  height: clamp(14rem, 32vh, 22rem);
+}
+.workbench[data-layout="stack"] #preview {
+  height: clamp(22rem, 50vh, 36rem);
+}
+.workbench[data-layout="preview"] #preview {
+  height: clamp(26rem, 70vh, 48rem);
 }
 textarea:focus-visible,
 #preview:focus-visible {

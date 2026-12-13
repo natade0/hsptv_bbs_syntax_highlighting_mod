@@ -4,6 +4,8 @@ const editor = document.querySelector("#source");
 const preview = document.querySelector("#preview");
 const sample = document.querySelector("#sample");
 const theme = document.querySelector("#theme");
+const layout = document.querySelector("#layout");
+const workbench = document.querySelector("#workbench");
 const examples = {
   repeat: editor.defaultValue,
   label: `#const LIMIT 5
@@ -107,6 +109,7 @@ function render() {
     preview.dataset[option.dataset.option] = String(option.checked);
   }
   preview.dataset.hspTheme = theme.value;
+  workbench.dataset.layout = layout.value;
   preview.textContent = editor.value;
   highlight(preview);
 }
