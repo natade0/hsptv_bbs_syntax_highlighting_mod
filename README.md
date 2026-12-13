@@ -37,9 +37,9 @@ npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-synt
 - `highlight(pre, options)` は指定した要素のテキストを色分けします。テーマも自動で適用します。
 - `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。パッケージの入口から DOM のない環境でも使えます。
 
-コピー、行番号、ラベル移動は `pre` の属性 `data-hsp-copy`、`data-hsp-lines`、`data-hsp-labels` で個別に指定できます。値は `true` または `false` です。通常はすべてオフ、`hsp-interactive` を付けると行番号とラベル移動がオンになります。
+コピー、行番号、ラベル移動は `pre` の属性 `data-hsp-copy`、`data-hsp-lines`、`data-hsp-labels` で個別に指定できます。値は `true` または `false` です。通常はすべてオフ、`hsp-interactive` を付けると行番号とラベル移動がオンになります。また、複数の `pre` に `data-hsp-shared-symbols` 属性を付けると、ブロックをまたいで同じ識別子をホバー強調できます。
 
-配色テーマは `data-hsp-theme` 属性で `light`（既定）、`dark`、`auto`（OS の `prefers-color-scheme` に連動）を指定できます。JavaScript から `highlight(pre, { theme: "dark" })` のように `options.theme` で指定することもできます。属性を動的に変更した後は `highlight(pre)` で反映してください。
+配色テーマは `data-hsp-theme` 属性で `light`（既定）、`dark`、`auto`（OS の `prefers-color-scheme` に連動）を指定できます。JavaScript から `highlight(pre, { theme: "dark" })` のように `options.theme` で指定することもできます。トークン色などは CSS カスタムプロパティ（`--hsp-*`）で上書き可能です。属性を動的に変更した後は `highlight(pre)` で反映してください。
 
 ## 掲示板 MOD をビルドする
 

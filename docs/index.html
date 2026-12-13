@@ -89,41 +89,120 @@ loop</textarea>
 
       <section id="usage" aria-labelledby="usage-title">
         <h2 id="usage-title">自分のページで使う</h2>
+
         <h3>HTML に組み込む</h3>
         <p>
           リポジトリの <code>dist/</code> を HTML
           と同じ階層にコピーし、モジュールを読み込みます。HTTP サーバーからページを開くと、<code
             >language-hsp</code
           >
-          クラスの付いたすべての <code>pre</code> にテーマが適用されます。
+          クラスの付いたすべての <code>pre</code> にテーマと色分けが自動で適用されます。
         </p>
         <pre
           class="snippet"
         ><code>&lt;script type="module" src="./dist/hsptv-bbs-syntax-highlight.min.js"&gt;&lt;/script&gt;
 &lt;pre class="language-hsp"&gt;mes "Hello, HSP!"&lt;/pre&gt;</code></pre>
         <p>
-          行番号、ラベル移動、同じ識別子の強調を使うには、デモと同じように
-          <code>class="language-hsp hsp-interactive"</code> を指定します。ラベルは Tab
-          キーで選び、Enter キーでも移動できます。
+          npm や CDN（jsDelivr）からも利用できます。バンドラーを使う場合は
+          <code>npm install hsptv-bbs-syntax-highlight</code> の後、エントリーポイントで
+          <code>import "hsptv-bbs-syntax-highlight"</code> を実行してください。
         </p>
+        <pre
+          class="snippet"
+        ><code>&lt;script type="module" src="https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@1.0.0/dist/hsptv-bbs-syntax-highlight.min.js"&gt;&lt;/script&gt;</code></pre>
+
+        <h3>テーマを切り替える（ライト / ダーク / OS 連動）</h3>
         <p>
-          コピー、行番号、ラベル移動は個別にも指定できます。各属性を <code>true</code> で有効、<code
-            >false</code
+          <code>pre</code> の <code>data-hsp-theme</code> 属性で配色テーマを選べます。値は
+          <code>light</code>（既定）、<code>dark</code>、<code>auto</code>（OS のダークモード設定
+          <code>prefers-color-scheme</code> に連動）の 3 種類です。
+        </p>
+        <pre
+          class="snippet"
+        ><code>&lt;pre class="language-hsp" data-hsp-theme="light"&gt;mes "Light Mode"&lt;/pre&gt;
+&lt;pre class="language-hsp" data-hsp-theme="dark"&gt;mes "Dark Mode"&lt;/pre&gt;
+&lt;pre class="language-hsp" data-hsp-theme="auto"&gt;mes "Auto Mode"&lt;/pre&gt;</code></pre>
+        <p>
+          JavaScript の引数 <code>options.theme</code>
+          でも指定でき、要素の属性より優先されます。
+        </p>
+        <pre
+          class="snippet"
+        ><code>import { highlight, highlightAll } from "./dist/hsptv-bbs-syntax-highlight.min.js";
+
+highlight(preview, { theme: "dark" });
+highlightAll("language-hsp", document, { theme: "auto" });</code></pre>
+        <p>
+          各トークン色や行番号・背景色は CSS
+          カスタムプロパティ（<code>--hsp-command</code>、<code>--hsp-string</code>、<code>--hsp-comment</code>、<code
+            >--hsp-variable</code
           >
-          で無効にします。
+          など）で上書きできます。
         </p>
-        <pre
-          class="snippet"
-        ><code>&lt;pre class="language-hsp" data-hsp-copy="true" data-hsp-lines="true" data-hsp-labels="false"&gt;mes "Hello"&lt;/pre&gt;</code></pre>
+
+        <h3>表示と操作をカスタマイズする</h3>
         <p>
-          配色テーマは <code>data-hsp-theme</code> 属性で
-          <code>light</code>（既定）、<code>dark</code>、<code>auto</code>（OS
-          のダークモードに連動）から選べます。JavaScript から
-          <code>highlight(pre, { theme: "dark" })</code> のように指定することもできます。
+          <code>class="language-hsp hsp-interactive"</code>
+          を付けると、行番号・ラベル移動・同じ識別子のホバー強調がまとめて有効になります。ラベルは
+          Tab キーで選び、Enter キーでも定義と参照の間を往復できます。
         </p>
-        <pre
-          class="snippet"
-        ><code>&lt;pre class="language-hsp" data-hsp-theme="dark"&gt;mes "Hello, Dark Mode!"&lt;/pre&gt;</code></pre>
+        <p>
+          各機能は <code>data-hsp-*</code> 属性で個別に制御できます。属性を JavaScript
+          から動的に変更した後は <code>highlight(pre)</code> を呼び出して反映してください。
+        </p>
+        <pre class="snippet"><code>&lt;pre
+  class="language-hsp hsp-interactive"
+  data-hsp-theme="dark"
+  data-hsp-copy="true"
+  data-hsp-lines="true"
+  data-hsp-labels="true"
+  data-hsp-shared-symbols
+&gt;mes "Hello"&lt;/pre&gt;</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>属性</th>
+                <th>値</th>
+                <th>既定値</th>
+                <th>説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>data-hsp-theme</code></td>
+                <td><code>light</code> / <code>dark</code> / <code>auto</code></td>
+                <td><code>light</code></td>
+                <td>ライト・ダーク・OS 連動の配色テーマを切り替える</td>
+              </tr>
+              <tr>
+                <td><code>data-hsp-copy</code></td>
+                <td><code>true</code> / <code>false</code></td>
+                <td><code>false</code></td>
+                <td>コード直後にコピーボタンを表示する（日英自動対応）</td>
+              </tr>
+              <tr>
+                <td><code>data-hsp-lines</code></td>
+                <td><code>true</code> / <code>false</code></td>
+                <td><code>hsp-interactive</code> に連動</td>
+                <td>左側の行番号と偶数行の背景を表示する</td>
+              </tr>
+              <tr>
+                <td><code>data-hsp-labels</code></td>
+                <td><code>true</code> / <code>false</code></td>
+                <td><code>hsp-interactive</code> に連動</td>
+                <td>ラベル参照と定義のクリック／Enter 往復ジャンプを有効にする</td>
+              </tr>
+              <tr>
+                <td><code>data-hsp-shared-symbols</code></td>
+                <td>論理属性（付与で有効）</td>
+                <td>無効</td>
+                <td>ページ内の複数コードブロックをまたいで同じ識別子をホバー強調する</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <h3>好きなクラス名を使う</h3>
         <p>
           <code>highlightAll()</code>
@@ -134,17 +213,31 @@ loop</textarea>
   import { highlightAll } from "./dist/hsptv-bbs-syntax-highlight.min.js";
   highlightAll("sample");
 &lt;/script&gt;</code></pre>
+
         <h3>編集したコードを色分けする</h3>
         <p>
-          テーマを読み込んだページでは、<code>highlight(pre)</code>
-          でひとつの要素を更新できます。このデモも、入力のたびに同じ処理を呼び出しています。
+          <code>highlight(pre, options)</code>
+          でひとつの要素を更新できます。このデモも、入力や設定変更のたびに同じ処理を呼び出しています。
         </p>
         <pre
           class="snippet"
         ><code>import { highlight } from "./dist/hsptv-bbs-syntax-highlight.min.js";
 
 preview.textContent = source.value;
-highlight(preview);</code></pre>
+highlight(preview, { theme: "dark" });</code></pre>
+
+        <h3>字句解析（トークン分解）だけ使う</h3>
+        <p>
+          <code>tokenize(source)</code> は HSP のソース文字列を
+          <code>{ type, text }</code> の配列に分解します。DOM に依存しないため、Node.js
+          などの環境でも利用できます。
+        </p>
+        <pre
+          class="snippet"
+        ><code>import { tokenize } from "./dist/hsptv-bbs-syntax-highlight.min.js";
+
+const tokens = tokenize('mes "こんにちは"');
+// => [{ type: "command", text: "mes" }, { type: "plain", text: " " }, { type: "string", text: '"こんにちは"' }]</code></pre>
       </section>
     </main>
     <footer>
