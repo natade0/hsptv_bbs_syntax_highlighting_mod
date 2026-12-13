@@ -1,5 +1,10 @@
 import { tokenize } from "./tokenize.js";
 
+/**
+ * @typedef {"light" | "dark" | "auto"} HighlightTheme
+ * @typedef {{ theme?: HighlightTheme }} HighlightOptions
+ */
+
 /** @type {WeakMap<HTMLPreElement, HTMLButtonElement>} */
 const copyButtons = new WeakMap();
 const COPY_FEEDBACK_MS = 1500;
@@ -218,16 +223,32 @@ function isFeatureEnabled(pre, key, fallback) {
 }
 
 /**
+ * `data-hsp-theme` 属性または引数から適用するテーマを決定する。
+ * @param {HTMLPreElement} pre 対象要素。
+ * @param {HighlightOptions} [options] 呼び出し時に指定されたオプション。
+ * @returns {HighlightTheme} 適用するテーマ（未指定や不正値は `"light"`）。
+ */
+function resolveTheme(pre, options) {
+  const value = (options?.theme ?? pre.dataset.hspTheme ?? "light").toLowerCase();
+  if (value === "dark" || value === "auto") return value;
+  return "light";
+}
+
+/**
  * 元の空行と改行を保持してコードを描画し、要素の属性に応じた操作を設定する。
  * @param {HTMLPreElement} pre HSP のソースコードを含む要素。
+ * @param {HighlightOptions} [options] テーマなどの表示オプション。
  * @returns {void}
  */
-export function highlight(pre) {
+export function highlight(pre, options) {
   const fragment = buildHighlightedFragment(pre.ownerDocument, pre.textContent ?? "");
   const interactive = pre.classList.contains("hsp-interactive");
   const labels = isFeatureEnabled(pre, "hspLabels", interactive);
+  const theme = resolveTheme(pre, options);
 
   pre.classList.toggle("hsp-numbered", isFeatureEnabled(pre, "hspLines", interactive));
+  pre.classList.toggle("hsp-theme-dark", theme === "dark");
+  pre.classList.toggle("hsp-theme-auto", theme === "auto");
   if (interactive || labels) enableNavigation(fragment, labels);
   updateCopyButton(pre, isFeatureEnabled(pre, "hspCopy", false));
 

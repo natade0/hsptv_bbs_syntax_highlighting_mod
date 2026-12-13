@@ -1,33 +1,119 @@
+/* カラー変数（既定: ライトモード） */
+.hsp-highlighted {
+  --hsp-number: #c00;
+  --hsp-string: #080;
+  --hsp-comment: #550;
+  --hsp-function: #505;
+  --hsp-command: #008;
+  --hsp-directive: #00f;
+  --hsp-label: #00d;
+  --hsp-module: #080;
+  --hsp-variable: #71e;
+  --hsp-line-even: #f0f0f0;
+  --hsp-line-number: gray;
+  --hsp-line-border: silver;
+  --hsp-match: yellow;
+  --hsp-copy-feedback: #bee;
+  --hsp-copy-hover: #eee;
+  --hsp-copy-active: #ccc;
+}
+
+/* ダークモード配色 */
+.hsp-highlighted.hsp-theme-dark {
+  --hsp-number: #ff7b72;
+  --hsp-string: #7ee787;
+  --hsp-comment: #9da97b;
+  --hsp-function: #e2a4ff;
+  --hsp-command: #79c0ff;
+  --hsp-directive: #58a6ff;
+  --hsp-label: #7ee0ff;
+  --hsp-module: #56d364;
+  --hsp-variable: #c9a7ff;
+  --hsp-line-even: #272b30;
+  --hsp-line-number: #8b949e;
+  --hsp-line-border: #3d444d;
+  --hsp-match: #5c4d00;
+  --hsp-copy-feedback: #1b4244;
+  color: #e6edf3;
+  background: #1e1e1e;
+}
+
+.hsp-theme-dark + .hsp-copy {
+  color: #e6edf3;
+  background: #2d333b;
+  border: 1px solid #444c56;
+}
+.hsp-theme-dark + .hsp-copy:hover {
+  background: #373e47;
+}
+.hsp-theme-dark + .hsp-copy:active {
+  background: #444c56;
+}
+
+/* OS のダークモード設定に連動する自動テーマ */
+@media (prefers-color-scheme: dark) {
+  .hsp-highlighted.hsp-theme-auto {
+    --hsp-number: #ff7b72;
+    --hsp-string: #7ee787;
+    --hsp-comment: #9da97b;
+    --hsp-function: #e2a4ff;
+    --hsp-command: #79c0ff;
+    --hsp-directive: #58a6ff;
+    --hsp-label: #7ee0ff;
+    --hsp-module: #56d364;
+    --hsp-variable: #c9a7ff;
+    --hsp-line-even: #272b30;
+    --hsp-line-number: #8b949e;
+    --hsp-line-border: #3d444d;
+    --hsp-match: #5c4d00;
+    --hsp-copy-feedback: #1b4244;
+    color: #e6edf3;
+    background: #1e1e1e;
+  }
+
+  .hsp-theme-auto + .hsp-copy {
+    color: #e6edf3;
+    background: #2d333b;
+    border: 1px solid #444c56;
+  }
+  .hsp-theme-auto + .hsp-copy:hover {
+    background: #373e47;
+  }
+  .hsp-theme-auto + .hsp-copy:active {
+    background: #444c56;
+  }
+}
+
 /* トークン種別ごとの配色 */
 .hsp-highlighted .hsp-number {
-  color: #c00;
+  color: var(--hsp-number);
 }
 .hsp-highlighted .hsp-string {
-  color: #080;
+  color: var(--hsp-string);
   font-weight: bold;
 }
 .hsp-highlighted .hsp-comment {
-  color: #550;
+  color: var(--hsp-comment);
 }
 .hsp-highlighted .hsp-function {
-  color: #505;
+  color: var(--hsp-function);
 }
 .hsp-highlighted .hsp-command {
-  color: #008;
+  color: var(--hsp-command);
 }
 .hsp-highlighted .hsp-directive {
-  color: #00f;
+  color: var(--hsp-directive);
 }
 .hsp-highlighted .hsp-label-definition,
 .hsp-highlighted .hsp-label-reference {
-  color: #00d;
+  color: var(--hsp-label);
   font-weight: bold;
 }
 .hsp-highlighted .hsp-module {
-  color: #080;
+  color: var(--hsp-module);
 }
 .hsp-highlighted .hsp-variable {
-  color: #71e;
+  color: var(--hsp-variable);
 }
 
 /* 行番号と偶数行の背景 */
@@ -38,7 +124,7 @@
   counter-increment: hsp-line;
 }
 .hsp-numbered .hsp-line:nth-child(even) {
-  background: #f0f0f0;
+  background: var(--hsp-line-even);
 }
 .hsp-numbered .hsp-line::before {
   content: counter(hsp-line);
@@ -46,15 +132,15 @@
   min-width: 3ch;
   margin-right: 1em;
   padding: 0 0.6em;
-  border-right: 1px solid silver;
+  border-right: 1px solid var(--hsp-line-border);
   text-align: right;
-  color: gray;
+  color: var(--hsp-line-number);
   user-select: none;
 }
 
 /* 識別子の強調とラベル移動リンク */
 .hsp-highlighted .hsp-match {
-  background: yellow;
+  background: var(--hsp-match);
 }
 .hsp-highlighted [role="link"] {
   cursor: pointer;
@@ -66,7 +152,7 @@
 
 /* コピーボタンとコピー時のフィードバック */
 .hsp-highlighted.hsp-copy-feedback {
-  background: #bee;
+  background: var(--hsp-copy-feedback);
 }
 .hsp-copy {
   display: block;
@@ -74,8 +160,8 @@
   cursor: pointer;
 }
 .hsp-copy:hover {
-  background: #eee;
+  background: var(--hsp-copy-hover);
 }
 .hsp-copy:active {
-  background: #ccc;
+  background: var(--hsp-copy-active);
 }

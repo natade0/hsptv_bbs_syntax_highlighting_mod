@@ -33,11 +33,13 @@ npm 公開後は、上の `src` を `https://cdn.jsdelivr.net/npm/hsptv-bbs-synt
 </script>
 ```
 
-- `highlightAll(className = "language-hsp")` はクラス名を1つ受け取り、該当する `pre` にテーマと色分けを適用します。
-- `highlight(pre)` は指定した要素のテキストを色分けします。テーマも自動で適用します。
-- `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。パッケージの入口 から DOM のない環境でも使えます。
+- `highlightAll(className = "language-hsp", doc = document, options)` はクラス名を1つ受け取り、該当する `pre` にテーマと色分けを適用します。
+- `highlight(pre, options)` は指定した要素のテキストを色分けします。テーマも自動で適用します。
+- `tokenize(source)` は文字列を `{ type, text }` の配列に分解します。パッケージの入口から DOM のない環境でも使えます。
 
-コピー、行番号、ラベル移動は `pre` の属性 `data-hsp-copy`、`data-hsp-lines`、`data-hsp-labels` で個別に指定できます。値は `true` または `false` です。通常はすべてオフ、`hsp-interactive` を付けると行番号とラベル移動がオンになります。属性を動的に変更した後は `highlight(pre)` で反映してください。
+コピー、行番号、ラベル移動は `pre` の属性 `data-hsp-copy`、`data-hsp-lines`、`data-hsp-labels` で個別に指定できます。値は `true` または `false` です。通常はすべてオフ、`hsp-interactive` を付けると行番号とラベル移動がオンになります。
+
+配色テーマは `data-hsp-theme` 属性で `light`（既定）、`dark`、`auto`（OS の `prefers-color-scheme` に連動）を指定できます。JavaScript から `highlight(pre, { theme: "dark" })` のように `options.theme` で指定することもできます。属性を動的に変更した後は `highlight(pre)` で反映してください。
 
 ## 掲示板 MOD をビルドする
 

@@ -49,6 +49,14 @@
           <label><input type="checkbox" data-option="hspCopy" checked /> コピー</label>
           <label><input type="checkbox" data-option="hspLines" checked /> 行番号</label>
           <label><input type="checkbox" data-option="hspLabels" checked /> ラベル移動</label>
+          <label>
+            テーマ
+            <select id="theme">
+              <option value="light">ライト</option>
+              <option value="dark">ダーク</option>
+              <option value="auto">OS に合わせる</option>
+            </select>
+          </label>
         </fieldset>
         <div class="workbench">
           <div class="pane editor">
@@ -107,6 +115,15 @@ loop</textarea>
         <pre
           class="snippet"
         ><code>&lt;pre class="language-hsp" data-hsp-copy="true" data-hsp-lines="true" data-hsp-labels="false"&gt;mes "Hello"&lt;/pre&gt;</code></pre>
+        <p>
+          配色テーマは <code>data-hsp-theme</code> 属性で
+          <code>light</code>（既定）、<code>dark</code>、<code>auto</code>（OS
+          のダークモードに連動）から選べます。JavaScript から
+          <code>highlight(pre, { theme: "dark" })</code> のように指定することもできます。
+        </p>
+        <pre
+          class="snippet"
+        ><code>&lt;pre class="language-hsp" data-hsp-theme="dark"&gt;mes "Hello, Dark Mode!"&lt;/pre&gt;</code></pre>
         <h3>好きなクラス名を使う</h3>
         <p>
           <code>highlightAll()</code>

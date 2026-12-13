@@ -35,6 +35,6 @@
     "build:firefox": "node extension/script/build.js firefox",
     "build:userscript": "node extension/script/build-userscript.js",
     "prepack": "npm run build",
-    "test": "node --test test/tokenize.test.js"
+    "test": "node --test"
   }
 }
