@@ -10,7 +10,7 @@
   --hsp-label: #00d;
   --hsp-module: #080;
   --hsp-variable: #71e;
-  --hsp-line-even: #f0f0f0;
+  --hsp-line-even: rgba(0, 0, 0, 0.03);
   --hsp-line-number: gray;
   --hsp-line-border: silver;
   --hsp-match: yellow;
@@ -30,7 +30,7 @@
   --hsp-label: #7ee0ff;
   --hsp-module: #56d364;
   --hsp-variable: #c9a7ff;
-  --hsp-line-even: #272b30;
+  --hsp-line-even: rgba(255, 255, 255, 0.03);
   --hsp-line-number: #8b949e;
   --hsp-line-border: #3d444d;
   --hsp-match: #5c4d00;
@@ -63,7 +63,7 @@
     --hsp-label: #7ee0ff;
     --hsp-module: #56d364;
     --hsp-variable: #c9a7ff;
-    --hsp-line-even: #272b30;
+    --hsp-line-even: rgba(255, 255, 255, 0.03);
     --hsp-line-number: #8b949e;
     --hsp-line-border: #3d444d;
     --hsp-match: #5c4d00;
