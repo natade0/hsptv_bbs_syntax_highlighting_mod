@@ -1,8 +1,40 @@
 import { tokenize } from "./tokenize.js";
 
 /**
+ * 配色テーマの指定値
+ * - `light`: ライトモード（既定）
+ * - `dark`: ダークモード
+ * - `auto`: OS の `prefers-color-scheme` 設定に連動
  * @typedef {"light" | "dark" | "auto"} HighlightTheme
- * @typedef {{ theme?: HighlightTheme }} HighlightOptions
+ */
+
+/**
+ * `highlight()` / `highlightAll()` に渡す表示オプション
+ * @typedef {Object} HighlightOptions
+ * @property {HighlightTheme} [theme] 配色テーマ（指定時は `data-hsp-theme` 属性より優先）
+ */
+
+/**
+ * コピーボタンの各状態に表示する文言セット
+ * @typedef {Object} CopyLabels
+ * @property {string} idle 通常時のボタンラベル
+ * @property {string} copied クリップボードへのコピー成功時のメッセージ
+ * @property {string} fallback Clipboard API 失敗時にテキスト選択へフォールバックした際の案内
+ */
+
+/**
+ * 構文解析時に抽出した定義元およびツールチップ用のメタデータ
+ * @typedef {Object} NavigationMetadata
+ * @property {Map<string, HTMLElement>} symbolDefinitions 定義ディレクティブで宣言された識別子名（小文字）と定義要素のマップ
+ * @property {Map<string, string>} macroTooltips `#define` / `#const` の識別子名（小文字）と整形済み定義テキストのマップ
+ */
+
+/**
+ * `buildHighlightedFragment()` の戻り値
+ * @typedef {Object} HighlightFragmentResult
+ * @property {DocumentFragment} fragment 行単位の `<span class="hsp-line">` を収めた断片
+ * @property {Map<string, HTMLElement>} symbolDefinitions 定義ディレクティブで宣言された識別子名（小文字）と定義要素のマップ
+ * @property {Map<string, string>} macroTooltips `#define` / `#const` の識別子名（小文字）と整形済み定義テキストのマップ
  */
 
 /** @type {WeakMap<HTMLPreElement, HTMLButtonElement>} */
@@ -33,8 +65,8 @@ const SYMBOL_SELECTOR = [
 ].join(", ");
 
 /**
- * ブラウザーの言語設定に応じたコピーボタンの表示文言を返す。
- * @returns {{ idle: string, copied: string, fallback: string }} 各状態のボタン文言。
+ * ブラウザーの言語設定に応じたコピーボタンの表示文言を返す
+ * @returns {CopyLabels} 各状態のボタン文言
  */
 function getCopyLabels() {
   const japanese = (navigator.language ?? "").toLowerCase().startsWith("ja");
@@ -52,8 +84,8 @@ function getCopyLabels() {
 }
 
 /**
- * クリップボード API が使えない環境向けに、対象要素のテキスト全体を選択状態にする。
- * @param {HTMLElement} element 選択対象の要素。
+ * クリップボード API が使えない環境向けに、対象要素のテキスト全体を選択状態にする
+ * @param {HTMLElement} element 選択対象の要素
  */
 function selectElementContents(element) {
   const doc = element.ownerDocument;
@@ -66,9 +98,9 @@ function selectElementContents(element) {
 }
 
 /**
- * 設定に従ってコードブロックの直後にコピーボタンを追加または削除する。
- * @param {HTMLPreElement} pre コピー元の要素。
- * @param {boolean} enabled ボタンを表示するかどうか。
+ * 設定に従ってコードブロックの直後にコピーボタンを追加または削除する
+ * @param {HTMLPreElement} pre コピー元の要素
+ * @param {boolean} enabled ボタンを表示するかどうか
  */
 function updateCopyButton(pre, enabled) {
   const existing = copyButtons.get(pre);
@@ -108,9 +140,9 @@ function updateCopyButton(pre, enabled) {
 }
 
 /**
- * 文書ごとに共有する定数・マクロ用ツールチップ要素を取得または生成する。
- * @param {Document} doc 対象文書。
- * @returns {HTMLDivElement} ツールチップ要素。
+ * 文書ごとに共有する定数・マクロ用ツールチップ要素を取得または生成する
+ * @param {Document} doc 対象文書
+ * @returns {HTMLDivElement} ツールチップ要素
  */
 function getTooltipElement(doc) {
   let tooltip = tooltipElements.get(doc);
@@ -129,9 +161,9 @@ function getTooltipElement(doc) {
 }
 
 /**
- * ツールチップをコードブロックのテーマに合わせ、対象要素の上または下へ配置して表示する。
- * @param {HTMLElement} target ホバー対象のトークン要素。
- * @param {string} text 表示する定義テキスト。
+ * ツールチップをコードブロックのテーマに合わせ、対象要素の上または下へ配置して表示する
+ * @param {HTMLElement} target ホバー対象のトークン要素
+ * @param {string} text 表示する定義テキスト
  */
 function showTooltip(target, text) {
   const doc = target.ownerDocument;
@@ -158,8 +190,8 @@ function showTooltip(target, text) {
 }
 
 /**
- * 表示中のツールチップを非表示にする。
- * @param {Document} doc 対象文書。
+ * 表示中のツールチップを非表示にする
+ * @param {Document} doc 対象文書
  */
 function hideTooltip(doc) {
   const tooltip = tooltipElements.get(doc);
@@ -167,9 +199,9 @@ function hideTooltip(doc) {
 }
 
 /**
- * `#define` / `#const` の値テキストをツールチップ表示用に整形する。
- * @param {string[]} parts 識別子以降に収集した字句テキスト配列。
- * @returns {string} 余分な空白や継続行記号を整えた定義テキスト。
+ * `#define` / `#const` の値テキストをツールチップ表示用に整形する
+ * @param {string[]} parts 識別子以降に収集した字句テキスト配列
+ * @returns {string} 余分な空白や継続行記号を整えた定義テキスト
  */
 function formatMacroDefinition(parts) {
   return parts
@@ -182,10 +214,10 @@ function formatMacroDefinition(parts) {
 }
 
 /**
- * 識別子のホバー強調、ラベルおよび定義元への往復ジャンプ、定数ポップアップを設定する。
- * @param {DocumentFragment} fragment 色分け済みの行を含む断片。
- * @param {boolean} labels ラベル・定義元への移動と定数ポップアップを有効にするかどうか。
- * @param {{ symbolDefinitions: Map<string, HTMLElement>, macroTooltips: Map<string, string> }} metadata 構文解析時に収集した定義情報。
+ * 識別子のホバー強調、ラベルおよび定義元への往復ジャンプ、定数ポップアップを設定する
+ * @param {DocumentFragment} fragment 色分け済みの行を含む断片
+ * @param {boolean} labels ラベル・定義元への移動と定数ポップアップを有効にするかどうか
+ * @param {NavigationMetadata} metadata 構文解析時に収集した定義情報
  */
 function enableNavigation(fragment, labels, metadata) {
   /** @type {Map<string, HTMLElement[]>} */
@@ -206,7 +238,7 @@ function enableNavigation(fragment, labels, metadata) {
     if (span.classList.contains("hsp-label-definition")) labelDefinitions.set(name, span);
   }
 
-  /** @param {MouseEvent} event 同名の識別子を強調または解除するマウスイベント。 */
+  /** @param {MouseEvent} event 同名の識別子を強調または解除するマウスイベント */
   function mark(event) {
     if (!(event.currentTarget instanceof HTMLElement)) return;
     const symbol = event.currentTarget;
@@ -233,7 +265,7 @@ function enableNavigation(fragment, labels, metadata) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let tooltipTimer;
 
-  /** @param {MouseEvent} event 定数・マクロのポップアップ表示を予約するイベント。 */
+  /** @param {MouseEvent} event 定数・マクロのポップアップ表示を予約するイベント */
   function scheduleTooltip(event) {
     if (!(event.currentTarget instanceof HTMLElement)) return;
     const target = event.currentTarget;
@@ -243,13 +275,13 @@ function enableNavigation(fragment, labels, metadata) {
     tooltipTimer = setTimeout(() => showTooltip(target, text), TOOLTIP_DELAY_MS);
   }
 
-  /** @param {Event} event 予約中または表示中のポップアップをキャンセルするイベント。 */
+  /** @param {Event} event 予約中または表示中のポップアップをキャンセルするイベント */
   function cancelTooltip(event) {
     clearTimeout(tooltipTimer);
     if (event.currentTarget instanceof HTMLElement) hideTooltip(event.currentTarget.ownerDocument);
   }
 
-  /** @param {MouseEvent | KeyboardEvent} event 定義元への移動を開始する操作。 */
+  /** @param {MouseEvent | KeyboardEvent} event 定義元への移動を開始する操作 */
   function jump(event) {
     if (event instanceof KeyboardEvent && event.key !== "Enter") return;
     if (!(event.currentTarget instanceof HTMLElement)) return;
@@ -285,9 +317,9 @@ function enableNavigation(fragment, labels, metadata) {
   }
 
   /**
-   * 移動元要素に操作イベントと移動先を紐づける（同一リスナーの再登録は DOM 仕様上重複しない）。
-   * @param {HTMLElement} from 移動元の要素。
-   * @param {HTMLElement} to 操作時にフォーカスする要素。
+   * 移動元要素に操作イベントと移動先を紐づける（同一リスナーの再登録は DOM 仕様上重複しない）
+   * @param {HTMLElement} from 移動元の要素
+   * @param {HTMLElement} to 操作時にフォーカスする要素
    */
   function connect(from, to) {
     destinations.set(from, to);
@@ -299,7 +331,7 @@ function enableNavigation(fragment, labels, metadata) {
 
   if (!labels) return;
 
-  // ラベル参照（通常の *label および *@f / *@b）の移動先を接続する
+  // ラベル参照（通常の *label および *@f / *@b）の移動先を文書順で接続する
   const allLabels = /** @type {NodeListOf<HTMLElement>} */ (
     fragment.querySelectorAll(".hsp-label-definition, .hsp-label-reference")
   );
@@ -346,10 +378,10 @@ function enableNavigation(fragment, labels, metadata) {
 }
 
 /**
- * ソースコードを字句解析し、改行・空行を保持した行単位の DocumentFragment と定義情報を組み立てる。
- * @param {Document} doc ノード生成に使う文書。
- * @param {string} source 色分け対象の HSP ソースコード。
- * @returns {{ fragment: DocumentFragment, symbolDefinitions: Map<string, HTMLElement>, macroTooltips: Map<string, string> }} 行断片と定義メタデータ。
+ * ソースコードを字句解析し、改行・空行を保持した行単位の DocumentFragment と定義情報を組み立てる
+ * @param {Document} doc ノード生成に使う文書
+ * @param {string} source 色分け対象の HSP ソースコード
+ * @returns {HighlightFragmentResult} 行断片と定義メタデータ
  */
 function buildHighlightedFragment(doc, source) {
   const fragment = doc.createDocumentFragment();
@@ -439,21 +471,21 @@ function buildHighlightedFragment(doc, source) {
 }
 
 /**
- * `data-hsp-*` 属性の真偽値を読み取る。未指定の場合は既定値を返す。
- * @param {HTMLElement} pre 対象要素。
- * @param {string} key `dataset` 上のキー名。
- * @param {boolean} fallback 未指定時の既定値。
- * @returns {boolean} 機能が有効であれば true。
+ * `data-hsp-*` 属性の真偽値を読み取る（未指定の場合は既定値を返す）
+ * @param {HTMLElement} pre 対象要素
+ * @param {string} key `dataset` 上のキー名
+ * @param {boolean} fallback 未指定時の既定値
+ * @returns {boolean} 機能が有効であれば true
  */
 function isFeatureEnabled(pre, key, fallback) {
   return pre.dataset[key] === undefined ? fallback : pre.dataset[key] !== "false";
 }
 
 /**
- * `data-hsp-theme` 属性または引数から適用するテーマを決定する。
- * @param {HTMLPreElement} pre 対象要素。
- * @param {HighlightOptions} [options] 呼び出し時に指定されたオプション。
- * @returns {HighlightTheme} 適用するテーマ（未指定や不正値は `"light"`）。
+ * `data-hsp-theme` 属性または引数から適用するテーマを決定する
+ * @param {HTMLPreElement} pre 対象要素
+ * @param {HighlightOptions} [options] 呼び出し時に指定されたオプション
+ * @returns {HighlightTheme} 適用するテーマ（未指定や不正値は `"light"`）
  */
 function resolveTheme(pre, options) {
   const value = (options?.theme ?? pre.dataset.hspTheme ?? "light").toLowerCase();
@@ -462,9 +494,9 @@ function resolveTheme(pre, options) {
 }
 
 /**
- * 元の空行と改行を保持してコードを描画し、要素の属性に応じた操作を設定する。
- * @param {HTMLPreElement} pre HSP のソースコードを含む要素。
- * @param {HighlightOptions} [options] テーマなどの表示オプション。
+ * 元の空行と改行を保持してコードを描画し、要素の属性に応じた操作を設定する
+ * @param {HTMLPreElement} pre HSP のソースコードを含む要素
+ * @param {HighlightOptions} [options] テーマなどの表示オプション
  * @returns {void}
  */
 export function highlight(pre, options) {
