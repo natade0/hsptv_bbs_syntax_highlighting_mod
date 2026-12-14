@@ -72,19 +72,21 @@ const tokens = tokenize('mes "こんにちは"');
 
 ## HSPTV! 掲示板向け非公式 MOD
 
-`hsp.tv/play/pforum.php` の投稿内 `<pre>` に、色分け・行番号・コピーボタン・ラベル移動・投稿をまたいだ識別子強調を追加します。
+`hsp.tv/play/pforum.php` の投稿内 `<pre>` に、色分け・行番号・コピーボタン・定義ジャンプ・定数ポップアップ・投稿をまたいだ識別子強調を追加します。
 
-リポジトリ直下で以下を実行してビルドできます（Node.js 標準モジュールのみで動作します）。
+ビルド済みのファイルは [GitHub Releases](https://github.com/natade0/hsptv_bbs_syntax_highlighting_mod/releases) からダウンロードしてそのまま利用できます。
+
+- **Chrome**: `hsptv-bbs-chrome.zip` を展開し、`chrome://extensions` のデベロッパーモードから「パッケージ化されていない拡張機能を読み込む」で読み込みます。
+- **Firefox**: `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で `hsptv-bbs-firefox.xpi`（未署名）を選択します。
+- **ユーザースクリプト**: `hsptv-bbs.user.js` を Tampermonkey 等に登録します。
+
+手元でビルドする場合は、リポジトリ直下で以下を実行してください（Node.js 標準モジュールのみで動作します）。
 
 | 対象                       | コマンド                   | 出力                                   |
 | -------------------------- | -------------------------- | -------------------------------------- |
 | Chrome 拡張機能            | `npm run build:chrome`     | `extension/dist/hsptv-bbs-chrome.zip`  |
 | Firefox 拡張機能（未署名） | `npm run build:firefox`    | `extension/dist/hsptv-bbs-firefox.xpi` |
 | ユーザースクリプト         | `npm run build:userscript` | `extension/dist/hsptv-bbs.user.js`     |
-
-- **Chrome**: ZIP を展開し、`chrome://extensions` のデベロッパーモードから「パッケージ化されていない拡張機能を読み込む」で読み込みます。
-- **Firefox**: `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」で XPI を選択します。
-- **ユーザースクリプト**: 生成された `hsptv-bbs.user.js` を Tampermonkey 等に登録します。
 
 ## 開発・ビルド
 
