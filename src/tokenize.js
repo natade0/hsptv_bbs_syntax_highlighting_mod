@@ -32,43 +32,69 @@
  * @property {boolean} inMacroDefinition `#define` の定義本体内にいるか（`:`・`{ }`・`\` 継続行をまたいで `%1` 引数を変数扱いするために維持）
  */
 
-// 事前登録が必要な予約語・宣言命令・演算子・修飾子（比較はすべて小文字で行う）
-//
-// HSP は文脈だけでは配列代入と制御文・ラベル参照を区別できない構文がある:
-//   - `aa(a) = 1`（配列変数への代入）と `if(a) = 1`（制御文の条件式）
-//   - `onexis *test`（変数への乗算）と `onexit *test`（割り込みラベル登録）
-// このため、`if`・`return`・`repeat`・`onexit` 等の制御文・特殊命令や、
-// `#func` / `#deffunc` で使う引数型（`int`, `str`, `double`, `pval`, `comobj` 等）は
-// あらかじめ辞書へ登録しておく必要がある。
+/**
+ * 事前登録が必要な予約語・制御文・特殊命令・引数型（比較はすべて小文字で行う）
+ *
+ * HSP は文脈だけでは配列代入と制御文・ラベル参照を区別できない構文がある:
+ * - `aa(a) = 1`（配列変数への代入）と `if(a) = 1`（制御文の条件式）
+ * - `onexis *test`（変数への乗算）と `onexit *test`（割り込みラベル登録）
+ *
+ * このため、`if`・`return`・`repeat`・`onexit` 等の制御文・特殊命令や、
+ * `#func` / `#deffunc` で使う引数型（`int`, `str`, `double`, `pval`, `comobj` 等）を
+ * あらかじめ辞書へ登録しておく。
+ * @type {Set<string>}
+ */
 const commands = new Set(
   "if else repeat loop continue break return switch swend swbreak case goto gosub oncmd onexit onclick onkey onerror ctype global local int var str wstr sptr wptr double float pval comobj array".split(
     " ",
   ),
 );
 
-// 直後の識別子を変数として宣言・初期化する命令および引数型
-// - `dim` 系: `dim`, `sdim`, `ddim`, `dimtype`, `alloc`, `newmod`
-// - `#deffunc` / `#defcfunc` 系の仮引数型: `local`, `int`, `var`, `array`, `str`, `double`
+/**
+ * 直後の識別子を変数として宣言・初期化する命令および仮引数型
+ * - `dim` 系: `dim`, `sdim`, `ddim`, `dimtype`, `alloc`, `newmod`
+ * - `#deffunc` / `#defcfunc` 系の仮引数型: `local`, `int`, `var`, `array`, `str`, `double`
+ * @type {Set<string>}
+ */
 const declarations = new Set(
   "dim sdim ddim dimtype alloc newmod local int var array str double".split(" "),
 );
 
-// 式中の論理演算子（識別子として色分けせずプレーンテキストのままにする）
+/**
+ * 式中の論理演算子（識別子として色分けせずプレーンテキストのままにする）
+ * @type {Set<string>}
+ */
 const operators = new Set(["and", "or", "xor", "not"]);
 
-// `#define` / `#func` / `#deffunc` 等の直後に付き得る修飾子
+/**
+ * `#define` / `#func` / `#deffunc` 等の直後に付き得る修飾子
+ * @type {Set<string>}
+ */
 const modifiers = new Set(["global", "local", "ctype"]);
 
-// HSP 特有のイコールを省略した複合代入演算子（文頭の `a + 1` は `a += 1`、`a - 1` は `a -= 1` と同義）
-// ※ `a * b` も仕様上は省略代入になり得るが、`oncmd *label` 等のラベル参照と誤認しやすいため除外している
+/**
+ * HSP 特有のイコールを省略した複合代入演算子（文頭の `a + 1` は `a += 1`、`a - 1` は `a -= 1` と同義）
+ *
+ * `a * b` も仕様上は省略代入になり得るが、`oncmd *label` 等のラベル参照と誤認しやすいため除外している。
+ * @type {Set<string>}
+ */
 const shorthandAssignmentOperators = new Set(["+", "-", "/", "\\", "^", "|", "&"]);
 
-// `*name` が乗算ではなくラベル参照になり得る直前トークン
-// 例: `goto *test`, `gosub *test`, `a, *test`, `a = *test`, `goto (*test)`
+/**
+ * `*name` が乗算ではなくラベル参照になり得る直前トークン
+ *
+ * 例: `goto *test`, `gosub *test`, `a, *test`, `a = *test`, `goto (*test)`
+ * @type {Set<string>}
+ */
 const labelPrecedingTokens = new Set(["goto", "gosub", ",", "=", "("]);
 
-// コメントや文字列リテラル内の記号・キーワードを誤認しないよう、識別子より先にリテラル全体を一括マッチさせる。
-// また、未終端の `/*` や `{"` でも入力全体を壊さず復元できるよう末尾 `$` まで許容している。
+/**
+ * ソースコードを字句分割するための正規表現パターン一覧（先頭から優先マッチ）
+ *
+ * コメントや文字列リテラル内の記号・キーワードを誤認しないよう、識別子より先にリテラル全体を一括マッチさせる。
+ * また、未終端の `/*` や `{"` でも入力全体を壊さず復元できるよう末尾 `$` まで許容している。
+ * @type {RegExp[]}
+ */
 const patterns = [
   /\/\*[\s\S]*?(?:\*\/|$)|(?:\/\/|;)[^\r\n]*/, // ブロックコメント・行コメント（// または ;）
   /\{"(?:\\[\s\S]|"(?!\})|[^"\\])*(?:"\}|\\?$)/, // 複数行文字列（{" ... "}）
@@ -81,9 +107,29 @@ const patterns = [
   /\+\+|--|->|<<=?|>>=?|[+*/&|^-]=|==/, // 複数文字の演算子（`==` を `=` より先に切り出す）
   /./, // その他の 1 文字記号
 ];
+
+/**
+ * `patterns` を結合した字句分割用の正規表現
+ * @type {RegExp}
+ */
 const lexeme = new RegExp(patterns.map((pattern) => pattern.source).join("|"), "giu");
+
+/**
+ * 通常の識別子（Unicode 文字または `_` で始まる語）を判定する正規表現
+ * @type {RegExp}
+ */
 const identifierPattern = /^[\p{L}_]/u;
+
+/**
+ * `*` の直後に続いてラベル名になり得る先頭文字（Unicode 文字・`_`・`@`）を判定する正規表現
+ * @type {RegExp}
+ */
 const labelNameStartPattern = /^[\p{L}_@]/u;
+
+/**
+ * 文頭の変数代入・更新・COM 操作を表す演算子（`=`, `++`, `--`, `->`, 複合代入, シフト）を判定する正規表現
+ * @type {RegExp}
+ */
 const assignmentPattern = /^(?:=|\+\+|--|->|[+*/&|^-]=|[<>]{2}=?)$/;
 
 /**

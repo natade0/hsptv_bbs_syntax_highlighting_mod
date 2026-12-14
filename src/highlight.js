@@ -37,12 +37,34 @@ import { tokenize } from "./tokenize.js";
  * @property {Map<string, string>} macroTooltips `#define` / `#const` の識別子名（小文字）と整形済み定義テキストのマップ
  */
 
-/** @type {WeakMap<HTMLPreElement, HTMLButtonElement>} */
+/**
+ * コードブロック要素ごとに生成したコピーボタンの対応表
+ * @type {WeakMap<HTMLPreElement, HTMLButtonElement>}
+ */
 const copyButtons = new WeakMap();
-/** @type {WeakMap<Document, HTMLDivElement>} */
+
+/**
+ * 文書ごとに共有する定数・マクロ用ツールチップ要素の対応表
+ * @type {WeakMap<Document, HTMLDivElement>}
+ */
 const tooltipElements = new WeakMap();
+
+/**
+ * コピー完了後のフィードバック表示を維持する時間（ミリ秒）
+ * @type {number}
+ */
 const COPY_FEEDBACK_MS = 1500;
+
+/**
+ * マウスホバー開始から定数ポップアップを表示するまでの待機時間（ミリ秒）
+ * @type {number}
+ */
 const TOOLTIP_DELAY_MS = 350;
+
+/**
+ * 定義元ジャンプの対象となるプリプロセッサ命令一覧
+ * @type {Set<string>}
+ */
 const DEFINITION_DIRECTIVES = new Set([
   "#deffunc",
   "#defcfunc",
@@ -53,7 +75,17 @@ const DEFINITION_DIRECTIVES = new Set([
   "#define",
   "#const",
 ]);
+
+/**
+ * 定義ディレクティブと識別子名の間に挟まり得る修飾子一覧
+ * @type {Set<string>}
+ */
 const DEFINITION_MODIFIERS = new Set(["global", "local", "ctype"]);
+
+/**
+ * 同名識別子のホバー強調対象となるトークン要素の CSS セレクター
+ * @type {string}
+ */
 const SYMBOL_SELECTOR = [
   ".hsp-command",
   ".hsp-function",
