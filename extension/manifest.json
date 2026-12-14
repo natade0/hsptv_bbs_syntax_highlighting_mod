@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HSPTV! BBS Syntax Highlighting MOD",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "HSPTV!掲示板の投稿内のHSPコードを色分けし、行番号とコピーボタンを追加します。非公式の拡張機能です。",
   "icons": {
     "32": "icons/icon_x32.png",

@@ -22,7 +22,7 @@ HTML の `<pre>` に書いた HSP (Hot Soup Processor) コードを色分けす�
 ```html
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@2.1.0/dist/hsptv-bbs-syntax-highlight.min.js"
+  src="https://cdn.jsdelivr.net/npm/hsptv-bbs-syntax-highlight@2.1.1/dist/hsptv-bbs-syntax-highlight.min.js"
 ></script>
 
 <pre class="language-hsp">
